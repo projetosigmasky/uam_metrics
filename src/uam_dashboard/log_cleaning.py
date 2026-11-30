@@ -1,8 +1,8 @@
 """Remove terminal hovers that BlueSky never ends.
 
-In the 06/11/2026 wind run, helicopters reach their last waypoint against the
-wind, slow to ~0.2 m/s about 1 m short of it and are never deleted (``DEL`` fires
-only when the waypoint is passed). They then hover until the end of the scenario,
+A flight that reaches its last waypoint against the wind can slow to ~0.2 m/s
+about 1 m short of it and never be deleted (``DEL`` fires only when the waypoint
+is passed). They then hover until the end of the scenario,
 or for minutes before creeping past it. These samples are not flight: they
 inflate flight time, distance, simultaneity and pair exposure.
 

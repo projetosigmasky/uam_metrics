@@ -691,21 +691,21 @@ fluxo dos aeroportos registrado pelo Flightradar24.
   ~2.650 ft para 2.631 ft de elevação); o tráfego é um fundo fixo e não reage aos
   eVTOLs; esta análise ainda não entra na estabilidade/IC por réplicas.
 
-## Corte de pairados terminais (rodada de vento de 06/11/2026)
+## Corte de pairados terminais
 
-Na rodada de vento, helicópteros param a ~1 m do último waypoint, contra o vento,
-com velocidade de solo ~0,2 m/s, e o BlueSky nunca os remove (`DEL` só dispara ao
-passar o waypoint). Sem corte, 18.000 voos pairam até o fim do cenário e 1.152
-ficam parados por minutos antes de sair. O gerador corta, por aeronave, a parada
+Uma aeronave que chega ao último waypoint contra o vento pode parar a ~1 m dele,
+com velocidade de solo ~0,2 m/s, e o BlueSky nunca a remove (`DEL` só dispara ao
+passar o waypoint). O gerador corta, por aeronave, a parada
 final (velocidade de solo < 1 m/s até a última amostra) que dure pelo menos 60 s,
 mantendo a amostra de chegada. Fases lentas seguidas de voo e chegadas normais não
 mudam. O corte vale para todos os logs e é registrado em
-`dashboard.data_cleaning.terminal_hover`; nas rodadas nominal, de partida e de bloqueio
-de 06/11 ele não remove nada (verificado nos 5.450 STATELOGs). Opções: `--trim-terminal-hover-seconds`
+`dashboard.data_cleaning.terminal_hover`; na campanha final do Produto 4, em que as
+aeronaves cruzam o último waypoint a 20 kt, ele não remove nada (verificado nos 7.250
+STATELOGs). Opções: `--trim-terminal-hover-seconds`
 (0 desliga) e `--terminal-hover-speed-mps`. `critical_waypoints.py` lê os
 STATELOGs por conta própria e não aplica o corte.
 
-## Rodadas fora da condição nominal (06/11/2026)
+## Condições fora da nominal
 
 Os lotes off-nominal do gerador mantêm o código do cenário e acrescentam a
 perturbação antes do modo: `produto2_C4.1.2.3_p100_r001_wind_off` (também
@@ -717,8 +717,8 @@ processada e publicada separadamente; a seleção recusa misturar condições. E
 RUNs não têm C0, então informe os 36 códigos:
 
 ```bash
-.venv/bin/python generate_reports.py --config run_config.json --run-id RUN_ID \
-  --runs-root /dados/orbolato/runs/sim_off_nominal_20261106/wind \
+.venv/bin/python generate_reports.py --config run_config.json --run-id wind_final \
+  --runs-root /dados/orbolato/runs/sim_p4_final/views \
   --scenario-codes C1.1 C1.2 C2.1 C2.2 ... C8.2.2.3 --workers 20
 ```
 

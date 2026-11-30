@@ -380,7 +380,7 @@ function activateKpa(kpa) {
   document.querySelectorAll("[data-kpi-context]").forEach(node => { node.hidden = !Object.hasOwn(kpaNames, state.activeKpa); });
   updateMapsVisibility();
 }
-// Published runs of 06/11/2026: one site per condition; highlight the one on screen.
+// Published operating conditions of the final Product 4 campaign: one site per condition; highlight the one on screen.
 function markRunMenu(model) {
   const kind = (model?.runs || []).find(run => run.metadata)?.metadata?.disturbance || "nominal";
   for (const link of document.querySelectorAll("[data-run-link]")) {
