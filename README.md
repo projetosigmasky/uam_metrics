@@ -722,7 +722,8 @@ RUNs não têm C0, então informe os 36 códigos:
   --scenario-codes C1.1 C1.2 C2.1 C2.2 ... C8.2.2.3 --workers 20
 ```
 
-As rodadas de 06/11/2026 fora da condição nominal estão publicadas em sites
+As condições da campanha final do Produto 4 (rodadas de 18 a 24/11/2026, geradas com
+`83ea889`) estão publicadas assim: a nominal neste site e as fora da condição nominal em sites
 próprios (cada um com cerca de 0,8 GB; juntos passariam do limite de 1 GB do
 GitHub Pages deste site): [atraso de partida](https://projetosigmasky.github.io/uam_metrics_departure/),
 [vento](https://projetosigmasky.github.io/uam_metrics_wind/) e

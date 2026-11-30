@@ -7,7 +7,7 @@
     "sources": {
       "uam": {
         "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-        "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+        "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
       },
       "reh": {
         "file": "CV_REH_XP_SAO_PAULO.xml",
@@ -118,7 +118,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -231,7 +231,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -340,7 +340,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -445,7 +445,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -550,7 +550,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -659,7 +659,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -762,7 +762,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -857,7 +857,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -952,7 +952,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1055,7 +1055,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1069,7 +1069,7 @@
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-050891b97893f7c6e5c6",
+        "resource_id": "UAM-WP-a7b1e6c406bb732bd64a",
         "label": "BARRAGEM_TIETE",
         "node_name": "BARRAGEM_TIETE",
         "original_names": [
@@ -1118,8 +1118,8 @@
         "name_group_id": "UAM:BARRAGEM_TIETE",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-050891b97893f7c6e5c6",
-          "UAM-WP-f33f6a87e38a7d6f6229"
+          "UAM-WP-a7b1e6c406bb732bd64a",
+          "UAM-WP-e627afb536b962e092ed"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -1130,7 +1130,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-e7eb58686127cfbdc141",
           "label": "Barragem Tietê",
-          "horizontal_distance_m": 1266.1902630412196,
+          "horizontal_distance_m": 1330.5199990068265,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -1147,21 +1147,21 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.54928049261596,
-          -23.49303503774274
+          -46.5494848172,
+          -23.4924570775
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-f33f6a87e38a7d6f6229",
+        "resource_id": "UAM-WP-e627afb536b962e092ed",
         "label": "BARRAGEM_TIETE",
         "node_name": "BARRAGEM_TIETE",
         "original_names": [
@@ -1210,8 +1210,8 @@
         "name_group_id": "UAM:BARRAGEM_TIETE",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-050891b97893f7c6e5c6",
-          "UAM-WP-f33f6a87e38a7d6f6229"
+          "UAM-WP-a7b1e6c406bb732bd64a",
+          "UAM-WP-e627afb536b962e092ed"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -1222,7 +1222,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-e7eb58686127cfbdc141",
           "label": "Barragem Tietê",
-          "horizontal_distance_m": 731.5833285250544,
+          "horizontal_distance_m": 796.0254535678567,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -1239,14 +1239,14 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.54618316219257,
-          -23.496914029887687
+          -46.5463874868,
+          -23.4963360696
         ]
       }
     },
@@ -1308,8 +1308,8 @@
             457.0
           ],
           [
-            -23.528639113561262,
-            -46.581531783014945,
+            -23.5279459453,
+            -46.5816960995,
             914.4,
             305.0,
             457.0
@@ -1339,7 +1339,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1407,8 +1407,8 @@
         "analysis_method_version": "reh-uam-junctions-v3",
         "distinct_edge_neighbors": [
           [
-            -23.528639113561262,
-            -46.581531783014945,
+            -23.5279459453,
+            -46.5816960995,
             914.4,
             305.0,
             457.0
@@ -1447,7 +1447,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1513,8 +1513,8 @@
         "analysis_method_version": "reh-uam-junctions-v3",
         "distinct_edge_neighbors": [
           [
-            -23.528639113561262,
-            -46.581531783014945,
+            -23.5279459453,
+            -46.5816960995,
             914.4,
             305.0,
             457.0
@@ -1552,7 +1552,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1658,7 +1658,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1764,7 +1764,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1830,8 +1830,8 @@
         "analysis_method_version": "reh-uam-junctions-v3",
         "distinct_edge_neighbors": [
           [
-            -23.532972445391017,
-            -46.579240141706286,
+            -23.5322792771,
+            -46.5794044582,
             914.4,
             305.0,
             457.0
@@ -1869,7 +1869,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -1937,8 +1937,8 @@
         "analysis_method_version": "reh-uam-junctions-v3",
         "distinct_edge_neighbors": [
           [
-            -23.532972445391017,
-            -46.579240141706286,
+            -23.5322792771,
+            -46.5794044582,
             914.4,
             305.0,
             457.0
@@ -1977,7 +1977,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2046,8 +2046,8 @@
             457.0
           ],
           [
-            -23.532972445391017,
-            -46.579240141706286,
+            -23.5322792771,
+            -46.5794044582,
             914.4,
             305.0,
             457.0
@@ -2077,7 +2077,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2191,7 +2191,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2302,7 +2302,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2401,7 +2401,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2518,7 +2518,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2635,7 +2635,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2734,7 +2734,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2845,7 +2845,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -2959,7 +2959,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3071,7 +3071,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3171,7 +3171,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3281,7 +3281,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3380,7 +3380,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3479,7 +3479,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3589,7 +3589,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3689,7 +3689,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3801,7 +3801,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -3920,7 +3920,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4039,7 +4039,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4053,7 +4053,7 @@
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-4ca4827bcdcaa3488c47",
+        "resource_id": "UAM-WP-4b0bed62e0a454541a7a",
         "label": "DUMONT",
         "node_name": "DUMONT",
         "original_names": [
@@ -4102,8 +4102,8 @@
         "name_group_id": "UAM:DUMONT",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-4ca4827bcdcaa3488c47",
-          "UAM-WP-6e904fca962e1342fd0c"
+          "UAM-WP-4b0bed62e0a454541a7a",
+          "UAM-WP-80522d942155a7512988"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -4114,7 +4114,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-caf56fd05bf7db6c83c8",
           "label": "Dumont",
-          "horizontal_distance_m": 1322.3586746794679,
+          "horizontal_distance_m": 1511.41562985147,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -4131,21 +4131,21 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.479965480183,
-          -23.473696062246297
+          -46.4806686106,
+          -23.4717071613
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-6e904fca962e1342fd0c",
+        "resource_id": "UAM-WP-80522d942155a7512988",
         "label": "DUMONT",
         "node_name": "DUMONT",
         "original_names": [
@@ -4194,8 +4194,8 @@
         "name_group_id": "UAM:DUMONT",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-4ca4827bcdcaa3488c47",
-          "UAM-WP-6e904fca962e1342fd0c"
+          "UAM-WP-4b0bed62e0a454541a7a",
+          "UAM-WP-80522d942155a7512988"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -4206,7 +4206,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-caf56fd05bf7db6c83c8",
           "label": "Dumont",
-          "horizontal_distance_m": 675.4227924531393,
+          "horizontal_distance_m": 869.6428335656749,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -4223,14 +4223,14 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.47468243478397,
-          -23.476915994257524
+          -46.4753855652,
+          -23.4749270933
         ]
       }
     },
@@ -4316,7 +4316,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4409,7 +4409,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4505,7 +4505,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4601,7 +4601,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4615,7 +4615,7 @@
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-f99ece6e1b8a256e2980",
+        "resource_id": "UAM-WP-100b256936e2aa747d1e",
         "label": "IMPERIAL",
         "node_name": "IMPERIAL",
         "original_names": [
@@ -4652,8 +4652,8 @@
         "name_group_id": "UAM:IMPERIAL",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-f99ece6e1b8a256e2980",
-          "UAM-WP-75d90bc11f7337ff9752"
+          "UAM-WP-100b256936e2aa747d1e",
+          "UAM-WP-9f3a7b7025fa347b9f27"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -4664,7 +4664,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-a02d13d8f1efe1a60eb2",
           "label": "Imperial",
-          "horizontal_distance_m": 1255.7513980388837,
+          "horizontal_distance_m": 1282.6209105539779,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -4681,21 +4681,21 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.81385369960042,
-          -23.479928950546952
+          -46.8140259887,
+          -23.4797432237
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-75d90bc11f7337ff9752",
+        "resource_id": "UAM-WP-9f3a7b7025fa347b9f27",
         "label": "IMPERIAL",
         "node_name": "IMPERIAL",
         "original_names": [
@@ -4732,8 +4732,8 @@
         "name_group_id": "UAM:IMPERIAL",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-f99ece6e1b8a256e2980",
-          "UAM-WP-75d90bc11f7337ff9752"
+          "UAM-WP-100b256936e2aa747d1e",
+          "UAM-WP-9f3a7b7025fa347b9f27"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -4744,7 +4744,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-a02d13d8f1efe1a60eb2",
           "label": "Imperial",
-          "horizontal_distance_m": 742.0186488430714,
+          "horizontal_distance_m": 768.8914600521218,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -4761,14 +4761,14 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.81114081009397,
-          -23.483821783773077
+          -46.8113130992,
+          -23.4836360569
         ]
       }
     },
@@ -4874,7 +4874,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -4987,7 +4987,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5092,7 +5092,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5196,7 +5196,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5300,7 +5300,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5405,7 +5405,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5526,7 +5526,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5632,7 +5632,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5732,7 +5732,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5832,7 +5832,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -5938,7 +5938,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6059,7 +6059,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6073,7 +6073,7 @@
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-3755a78f351c330e8051",
+        "resource_id": "UAM-WP-b20037fa465b45221dfa",
         "label": "PAO_DE_ACUCAR",
         "node_name": "PAO_DE_ACUCAR",
         "original_names": [
@@ -6118,8 +6118,8 @@
         "name_group_id": "UAM:PAO_DE_ACUCAR",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-3755a78f351c330e8051",
-          "UAM-WP-eaea2fee113dd0217031"
+          "UAM-WP-b20037fa465b45221dfa",
+          "UAM-WP-67b139e6dada287aadf6"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -6130,7 +6130,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-b19b152399df260eaa23",
           "label": "Pão de Açúcar",
-          "horizontal_distance_m": 734.9548267824176,
+          "horizontal_distance_m": 784.6296961767533,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -6147,21 +6147,21 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.7748460980334,
-          -23.489930917128433
+          -46.7752977492,
+          -23.4901351906
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-eaea2fee113dd0217031",
+        "resource_id": "UAM-WP-67b139e6dada287aadf6",
         "label": "PAO_DE_ACUCAR",
         "node_name": "PAO_DE_ACUCAR",
         "original_names": [
@@ -6206,8 +6206,8 @@
         "name_group_id": "UAM:PAO_DE_ACUCAR",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-3755a78f351c330e8051",
-          "UAM-WP-eaea2fee113dd0217031"
+          "UAM-WP-b20037fa465b45221dfa",
+          "UAM-WP-67b139e6dada287aadf6"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -6218,7 +6218,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-b19b152399df260eaa23",
           "label": "Pão de Açúcar",
-          "horizontal_distance_m": 1262.7710268224616,
+          "horizontal_distance_m": 1312.3987583495446,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -6235,14 +6235,14 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.77872546080176,
-          -23.493073140423256
+          -46.7791771119,
+          -23.4932774139
         ]
       }
     },
@@ -6334,7 +6334,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6438,7 +6438,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6542,7 +6542,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6641,7 +6641,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6733,7 +6733,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6825,7 +6825,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -6923,7 +6923,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7028,7 +7028,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7125,7 +7125,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7222,7 +7222,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7327,7 +7327,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7425,7 +7425,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7524,7 +7524,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7623,7 +7623,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7722,7 +7722,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7821,7 +7821,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -7911,7 +7911,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8005,7 +8005,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8089,7 +8089,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8173,7 +8173,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8257,7 +8257,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8341,7 +8341,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8435,7 +8435,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8525,7 +8525,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8622,7 +8622,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8719,7 +8719,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8812,7 +8812,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8905,7 +8905,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -8919,7 +8919,7 @@
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-c616f1a8dd35e4f863a0",
+        "resource_id": "UAM-WP-d565c291be832f7fd0a1",
         "label": "SHOPPING_TATUAPE",
         "node_name": "SHOPPING_TATUAPE",
         "original_names": [
@@ -8968,8 +8968,8 @@
         "name_group_id": "UAM:SHOPPING_TATUAPE",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-c616f1a8dd35e4f863a0",
-          "UAM-WP-a0bed3efcd566b2caa27"
+          "UAM-WP-d565c291be832f7fd0a1",
+          "UAM-WP-c2d5049d808f6b0704e1"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -8980,7 +8980,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-608c8b62e8bd54c13e7e",
           "label": "Shopping Tatuapé",
-          "horizontal_distance_m": 1265.8455045255507,
+          "horizontal_distance_m": 1342.945984263933,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -8997,21 +8997,21 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.581531783014945,
-          -23.528639113561262
+          -46.5816960995,
+          -23.5279459453
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "resource_id": "UAM-WP-a0bed3efcd566b2caa27",
+        "resource_id": "UAM-WP-c2d5049d808f6b0704e1",
         "label": "SHOPPING_TATUAPE",
         "node_name": "SHOPPING_TATUAPE",
         "original_names": [
@@ -9060,8 +9060,8 @@
         "name_group_id": "UAM:SHOPPING_TATUAPE",
         "name_position_count": 2,
         "name_position_ids": [
-          "UAM-WP-c616f1a8dd35e4f863a0",
-          "UAM-WP-a0bed3efcd566b2caa27"
+          "UAM-WP-d565c291be832f7fd0a1",
+          "UAM-WP-c2d5049d808f6b0704e1"
         ],
         "grouping_rule": "name index only; exact coordinates/levels/dimensions remain independent; no analytical name total",
         "analysis_method_version": "reh-uam-junctions-v3",
@@ -9072,7 +9072,7 @@
         "reh_reference": {
           "resource_id": "REH-WP-608c8b62e8bd54c13e7e",
           "label": "Shopping Tatuapé",
-          "horizontal_distance_m": 730.5051948807775,
+          "horizontal_distance_m": 807.8801715667887,
           "max_distance_m": 500.0,
           "match_method": "normalized_exact_name",
           "coordinates": [
@@ -9089,14 +9089,14 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.579240141706286,
-          -23.532972445391017
+          -46.5794044582,
+          -23.5322792771
         ]
       }
     },
@@ -9205,7 +9205,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -9313,7 +9313,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -9421,7 +9421,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -9537,7 +9537,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -9637,7 +9637,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
@@ -9737,7 +9737,7 @@
         "selection_rule": "uam_degree_at_least_3_and_reh_reference_within_500m_and_nonterminal_use",
         "source": {
           "file": "scenario_horizontal_3000ft_expanded_displaced.csv",
-          "sha256": "3ae2f1a9bf9a8088ae948539fd5e7b9b5ee12771b53af8f6d7e0fc235a0c71a7"
+          "sha256": "e73737f9f63b4508f48b4c9210996b6cb4a60eb688764de20c8f1dd7e0fab86d"
         }
       },
       "geometry": {
