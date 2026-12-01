@@ -729,3 +729,7 @@ GitHub Pages deste site): [atraso de partida](https://projetosigmasky.github.io/
 [vento](https://projetosigmasky.github.io/uam_metrics_wind/) e
 [bloqueio de espaço aéreo](https://projetosigmasky.github.io/uam_metrics_blockage/).
 O menu “Rodada” no topo da página liga os quatro sites e destaca o que está aberto.
+Cada site foi gerado como em `generate_reports.py`: `generate_dashboard.py` e, em seguida,
+`critical_waypoints.py` (ranking dos waypoints pelo P95 de operações por hora, 50 réplicas por configuração)
+sobre as execuções `20261125_135318_a6f2d424`, `20261125_190101_6efff577` e `20261126_041755_36f286c4`
+(nominal), com as versões dos assets no `index.html` dadas pelo hash do conteúdo.
