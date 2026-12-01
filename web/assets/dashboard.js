@@ -124,7 +124,7 @@ function populateScenarioFilters(changedIndex = -1) {
       const label = option === "" && filter.key === "separation_seconds" && candidates.some(i => runDimensions(state.runs[i]).management?.startsWith("micro_"))
         ? "Não informado" : name;
       const enabled = available.has(option);
-      const suffix = enabled ? "" : filter.key === "vertiports" && option === "0" ? " · aguardando dados" : " · indisponível";
+      const suffix = enabled ? "" : filter.key === "vertiports" && option === "0" ? " · somente na condição nominal" : " · indisponível";
       const item = `<option value="${option}"${enabled ? "" : " disabled"}>${label}${suffix}</option>`;
       groups.set(group, (groups.get(group) || "") + item);
     }
