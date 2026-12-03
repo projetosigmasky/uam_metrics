@@ -404,8 +404,13 @@ def detect_lowc_events(
     lowc_vertical_threshold_m: float | None = None,
     nmac_vertical_threshold_m: float | None = None,
     operation_count: int | None = None,
+    exclude_windows: dict[tuple[str, str], list[tuple[float, float]]] | None = None,
 ) -> tuple[pd.DataFrame, list[float], dict[str, Any]]:
     """Detect sampled 3D Loss of Well Clear events and compute safety rates.
+
+    ``exclude_windows`` maps a sorted aircraft pair to the time windows of LoWC events that are not counted (Product 4,
+    03/12/2026: at the 0.3 NM criterion, the non-NMAC encounters between eVTOL on opposite lanes of the dedicated
+    corridors, 0.25 NM apart by design, as classified by the report's post-processing).
 
     When a vertical threshold is ``None``, the corresponding event remains a
     horizontal-only diagnostic for backwards compatibility.
@@ -481,6 +486,16 @@ def detect_lowc_events(
                 }
             )
 
+    excluded_samples = 0
+    if exclude_windows:
+        kept = []
+        for sample in pair_samples:
+            windows = exclude_windows.get(tuple(sorted((sample["id_a"], sample["id_b"]))))
+            if windows and any(t0 - 1e-6 <= sample["simt"] <= t1 + 1e-6 for t0, t1 in windows):
+                excluded_samples += 1
+                continue
+            kept.append(sample)
+        pair_samples = kept
     events = _collapse_lowc_samples(pair_samples, sample_seconds, detection_horizon_seconds)
     safety = _safety_summary(
         events,

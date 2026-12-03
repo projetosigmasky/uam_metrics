@@ -553,6 +553,26 @@ def _difference_or_none(value: float | None, reference: float | None) -> float |
     return float(value - reference)
 
 
+_EXCLUSIONS_CACHE: dict[str, Any] = {}
+
+
+def _lowc_exclusions(path: str | None, scenario_key: str | None, replica: int | None) -> dict[tuple[str, str], list[tuple[float, float]]] | None:
+    """Exclusion windows of one log (scenario and replica) from the report's CSV; None when no file is given."""
+    import pandas as pd
+    if not path or scenario_key is None or replica is None:
+        return None
+    if path not in _EXCLUSIONS_CACHE:
+        _EXCLUSIONS_CACHE[path] = pd.read_csv(path) if Path(path).stat().st_size else pd.DataFrame()
+    table = _EXCLUSIONS_CACHE[path]
+    if table.empty:
+        return {}
+    rows = table[(table["scenario"].astype(str) == str(scenario_key)) & (table["replica"].astype(int) == int(replica))]
+    windows: dict[tuple[str, str], list[tuple[float, float]]] = {}
+    for row in rows.itertuples():
+        windows.setdefault(tuple(sorted((str(row.id_a), str(row.id_b)))), []).append((float(row.t_start), float(row.t_end)))
+    return windows
+
+
 def analyze_log(log_path: Path, config: DashboardConfig, charts_dir: Path, run_index: int, render_charts: bool = True) -> dict[str, Any]:
     dimensions = log_experiment_metadata(log_path, config.scenario_paths).get("scenario_dimensions", {})
     if dimensions.get("lowc_distance_nm") is not None:
@@ -620,6 +640,7 @@ def analyze_log(log_path: Path, config: DashboardConfig, charts_dir: Path, run_i
                                                  config.trajectory_shape_points)
     del instances
     efficiency["trajectory_conformity"] = conformity
+    exclude_windows = _lowc_exclusions(config.lowc_exclusions_path, metadata.get("scenario_key"), metadata.get("replica"))
     lowc_events, separation_samples, safety = detect_lowc_events(
         df,
         horizontal_threshold_m=config.lowc_horizontal_m,
@@ -636,6 +657,7 @@ def analyze_log(log_path: Path, config: DashboardConfig, charts_dir: Path, run_i
         lowc_vertical_threshold_m=config.lowc_vertical_m,
         nmac_vertical_threshold_m=config.nmac_vertical_m,
         operation_count=efficiency["flight_instances"],
+        exclude_windows=exclude_windows,
     )
     airport_events, airport_safety = [], {"available": False, "reason": "airport traffic disabled"}
     if config.airport_traffic_path:
@@ -953,6 +975,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--nmac-vertical-m", type=float, default=30.0)
     parser.add_argument("--mac-beta", type=float, default=0.005)
     parser.add_argument("--mac-probability-given-nmac", type=float, default=5.038e-3)
+    parser.add_argument("--lowc-exclusions", default=None, help="CSV (scenario, replica, id_a, id_b, t_start, t_end) of LoWC events not counted (Product 4: opposite corridor lanes at 0.3 NM)")
     parser.add_argument("--tls-target-per-flight-hour", type=float, default=8.9e-6)
     parser.add_argument("--tls-epsilon", type=float, default=1e-15)
     parser.add_argument("--conflict-sample-seconds", type=int, default=1)
@@ -1098,6 +1121,7 @@ def main() -> None:
         nmac_vertical_m=args.nmac_vertical_m,
         mac_beta=args.mac_beta,
         mac_probability_given_nmac=args.mac_probability_given_nmac,
+        lowc_exclusions_path=args.lowc_exclusions,
         tls_target_per_flight_hour=args.tls_target_per_flight_hour,
         tls_epsilon=args.tls_epsilon,
         conflict_sample_seconds=args.conflict_sample_seconds,

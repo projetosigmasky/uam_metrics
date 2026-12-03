@@ -50,6 +50,7 @@ class DashboardConfig:
     # condicional provisória vem da calibração de Chen et al. (2024).
     mac_beta: float = 0.005
     mac_probability_given_nmac: float = 5.038e-3
+    lowc_exclusions_path: str | None = None
     tls_target_per_flight_hour: float = 8.9e-6
     tls_epsilon: float = 1e-15
     conflict_sample_seconds: int = 1
