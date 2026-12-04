@@ -640,7 +640,9 @@ def analyze_log(log_path: Path, config: DashboardConfig, charts_dir: Path, run_i
                                                  config.trajectory_shape_points)
     del instances
     efficiency["trajectory_conformity"] = conformity
-    exclude_windows = _lowc_exclusions(config.lowc_exclusions_path, metadata.get("scenario_key"), metadata.get("replica"))
+    # The exclusions are the 0.3 NM opposite-lane events; at a larger criterion they would cut longer events in two.
+    exclude_windows = (_lowc_exclusions(config.lowc_exclusions_path, metadata.get("scenario_key"), metadata.get("replica"))
+                       if config.lowc_horizontal_m <= 0.3 * 1852.0 + 1e-6 else None)
     lowc_events, separation_samples, safety = detect_lowc_events(
         df,
         horizontal_threshold_m=config.lowc_horizontal_m,
