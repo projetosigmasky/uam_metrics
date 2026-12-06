@@ -722,14 +722,15 @@ RUNs não têm C0, então informe os 36 códigos:
   --scenario-codes C1.1 C1.2 C2.1 C2.2 ... C8.2.2.3 --workers 20
 ```
 
-As condições da campanha final do Produto 4 (rodadas de 25 a 29/11/2026, com o perfil vertical
-atualizado dos eVTOL, geradas com `83ea889`) estão publicadas assim: a nominal neste site e as fora da condição nominal em sites
-próprios (cada um com cerca de 0,8 GB; juntos passariam do limite de 1 GB do
-GitHub Pages deste site): [atraso de partida](https://projetosigmasky.github.io/uam_metrics_departure/),
+As condições da campanha final do Produto 4 (rodadas de 03 a 06/12/2026, com o perfil horário corrigido da demanda de eVTOL,
+os acessos dos corredores na REH compartilhada e o desconflito FCFS, geradas com `abfb216`) estão publicadas assim: a nominal neste site e as fora da condição nominal em sites
+próprios (juntos passariam do limite de 1 GB do GitHub Pages deste site): [atraso de partida](https://projetosigmasky.github.io/uam_metrics_departure/),
 [vento](https://projetosigmasky.github.io/uam_metrics_wind/) e
 [bloqueio de espaço aéreo](https://projetosigmasky.github.io/uam_metrics_blockage/).
 O menu “Rodada” no topo da página liga os quatro sites e destaca o que está aberto.
-Cada site foi gerado como em `generate_reports.py`: `generate_dashboard.py` e, em seguida,
-`critical_waypoints.py` (ranking dos waypoints pelo P95 de operações por hora, 50 réplicas por configuração)
-sobre as execuções `20261125_135318_a6f2d424`, `20261125_190101_6efff577` e `20261126_041755_36f286c4`
-(nominal), com as versões dos assets no `index.html` dadas pelo hash do conteúdo.
+Cada site foi gerado como em `generate_reports.py`: `generate_dashboard.py` (com `--lowc-exclusions`: no critério de 0,3 NM,
+os encontros entre eVTOL em pistas opostas dos corredores dedicados, a 0,25 NM por projeto, não contam como LoWC) e, em seguida,
+`critical_waypoints.py` (ranking dos waypoints pelo P95 de operações por hora, 50 réplicas por configuração),
+com P(MAC|NMAC) = 1/423 = 0,0024, calibrada nos NMAC da C0 sem as aproximações no mesmo sentido e os encontros de partida
+e chegada no mesmo terminal. Nominal: C0 da execução `20261125_190101_6efff577` e as execuções `20261203_070007_ab37ea4e` (C1 e C2),
+`20261203_193829_2763fda1` (C3 e C7) e `20261203_104303_0b9b0a76` (C4 e C8), com as versões dos assets no `index.html` dadas pelo hash do conteúdo.
