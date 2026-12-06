@@ -700,8 +700,8 @@ final (velocidade de solo < 1 m/s até a última amostra) que dure pelo menos 60
 mantendo a amostra de chegada. Fases lentas seguidas de voo e chegadas normais não
 mudam. O corte vale para todos os logs e é registrado em
 `dashboard.data_cleaning.terminal_hover`; na campanha final do Produto 4, em que as
-aeronaves cruzam o último waypoint a 20 kt, ele não remove nada (verificado nos 7.250
-STATELOGs). Opções: `--trim-terminal-hover-seconds`
+aeronaves cruzam o último waypoint a 20 kt, ele não remove nada (verificado nos 4.850
+STATELOGs da campanha de 03 a 06/12/2026). Opções: `--trim-terminal-hover-seconds`
 (0 desliga) e `--terminal-hover-speed-mps`. `critical_waypoints.py` lê os
 STATELOGs por conta própria e não aplica o corte.
 
