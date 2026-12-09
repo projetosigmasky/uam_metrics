@@ -206,9 +206,14 @@ const kpiSeries = {
   estimated_mac: [["safety.expected_mac", "eventos estimados"]],
   safety_level: [["safety.expected_mac_per_100k_flight_hours", "MAC/100.000 h de voo"]],
   tls: [], risk_ratio: [],
-  ground_delay: [["efficiency.ground_delay.mean_ground_delay_s", "s"]],
-  airborne_delay: [["efficiency.airborne_delay.mean_airborne_delay_s", "s"]],
-  total_delay: [["efficiency.total_delay.mean_total_delay_s", "s"]],
+  ground_delay: [["efficiency.ground_delay.mean_ground_delay_min", "min por voo gerido (média)"],
+    ["efficiency.ground_delay.delayed_share_pct", "% dos voos geridos com atraso"],
+    ["efficiency.ground_delay.p95_ground_delay_min", "min no percentil 95 dos voos geridos"],
+    ["efficiency.ground_delay.mean_hold_min", "min por voo retido pelo bloqueio (média)"],
+    ["efficiency.ground_delay.held_flights", "voos retidos por réplica (média)"]],
+  airborne_delay: [["efficiency.airborne_delay.mean_airborne_delay_s", "s por voo (média)"],
+    ["efficiency.airborne_delay.delayed_share_pct", "% dos voos com atraso no ar"]],
+  total_delay: [["efficiency.total_delay.mean_total_delay_min", "min por voo (média)"]],
   flight_time: [["efficiency.mean_flight_time_min", "min"]],
   distance: [["efficiency.mean_distance_nm", "NM"]],
   horizontal_efficiency: [
@@ -218,8 +223,28 @@ const kpiSeries = {
     ["efficiency.trajectory_conformity.mean_additional_distance_m", "m de diferença média em relação ao plano"]],
   throughput: [], practical_capacity: [], utilization: [],
   flight_time_variability: [], punctuality: [], relative_degradation: [],
-  group_mean_delay: [], delay_dispersion: [], delay_cv: []
+  group_mean_delay: [["equity.group_mean_delay_min.helicoptero", "min: helicópteros geridos"],
+    ["equity.group_mean_delay_min.eVTOL", "min: eVTOL geridos"],
+    ["equity.group_mean_delay_min.aerodromo", "min: voos com origem em aeródromo"],
+    ["equity.group_mean_delay_min.vertiporto", "min: voos com origem em vertiporto"],
+    ["equity.group_mean_delay_min.heliponto", "min: voos com origem em heliponto"]],
+  delay_dispersion: [["equity.delay_dispersion.vehicle", "entre helicópteros e eVTOL"], ["equity.delay_dispersion.origin", "entre tipos de origem"]],
+  delay_cv: [["equity.delay_cv.vehicle", "entre helicópteros e eVTOL"], ["equity.delay_cv.origin", "entre tipos de origem"]]
 };
+// Delay and equity cards: the report's metrics, from the schedules of the traffic management. A line without a value
+// (a group with no managed flight, the hold of a managed configuration) is left out; an inapplicable card says why.
+const delayStatus = {ground_delay: "efficiency.ground_delay", airborne_delay: "efficiency.airborne_delay", total_delay: "efficiency.total_delay",
+  group_mean_delay: "equity", delay_dispersion: "equity", delay_cv: "equity"};
+function delayCard(metric, dashboard) {
+  const status = delayStatus[metric.id].split(".").reduce((object, part) => object?.[part], dashboard);
+  if (!status) return "";
+  if (status.available === false) return `<p>Não se aplica</p><small>${escapeHtml(status.reason || "")}</small>`;
+  const lines = kpiSeries[metric.id].map(([path, unit, scale = 1]) => {
+    const raw = numericValue(dashboard, path);
+    return raw == null ? "" : `<p>${escapeHtml(displayValue(raw * scale, unit))}</p>`;
+  }).join("");
+  return lines + (status.note ? `<p><small>${escapeHtml(status.note)}</small></p>` : "");
+}
 const resourceSeries = {
   throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)", utilization: "Utilização (razão)"
 };
@@ -322,6 +347,7 @@ function renderMetrics(dashboard) {
         return `<p>${escapeHtml(unit === "eventos" ? eventCount(value, run.replica_count) : displayValue(value, unit))}</p>`;
       }).join("");
       if (metric.id === "loss_of_separation") values += lowcCriteria(run);
+      if (Object.hasOwn(delayStatus, metric.id)) values = delayCard(metric, dashboard) || values;
       if (metric.id === "trajectory_conformity" && values) values += "<p><small>Valores negativos indicam trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</small></p>";
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
@@ -416,7 +442,7 @@ function renderCharts(dashboard) {
   const run = state.runs[state.activeRunIndex];
   for (const panel of cardPanels) {
     document.getElementById(`charts-${panel}`).innerHTML = publicCatalog(panel).flatMap(metric =>
-      publicStabilityEntries(run, metric).filter(([, data]) => Array.isArray(data.values))
+      publicStabilityEntries(run, metric).filter(([, data]) => Array.isArray(data.values) && data.values.some(Number.isFinite))
         .map(([key, data]) => {
           const scale = stabilityScales[key] || 1;
           const values = (data.denominators ? data.values.map((value, i) =>
