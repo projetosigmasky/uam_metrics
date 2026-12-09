@@ -539,14 +539,17 @@ function waypointDetails(feature) {
 }
 
 
+// Weight of each position: square root of its density on the shared scale, so that the less used routes stay visible
+// against the light basemap; Leaflet.heat attenuates the weights only below zoom 11.
 function occupancyHeat(heatmap) {
+  const weighted = heatmap.map(point => [point[0], point[1], Math.sqrt(Math.max(0, point[2]))]);
   if (L.heatLayer) {
-    return L.heatLayer(heatmap, {
+    return L.heatLayer(weighted, {
       pane: "heatPane",
       radius: 9,
       blur: 10,
-      minOpacity: 0.08,
-      maxZoom: 14,
+      minOpacity: 0.15,
+      maxZoom: 11,
       gradient: {
         0.0: "#FDAC9E",
         0.35: "#D29343",
@@ -556,7 +559,7 @@ function occupancyHeat(heatmap) {
     });
   } else {
     return L.layerGroup(
-      heatmap.map((point) =>
+      weighted.map((point) =>
         L.circleMarker([point[0], point[1]], {
           interactive: false, radius: 3,
           stroke: false,
@@ -1271,7 +1274,7 @@ function renderIndicatorMap(refresh = false) {
           const {lat_step: dy, lon_step: dx} = grid;
           const layer = L.rectangle([[lat * dy, lon * dx], [(lat + 1) * dy, (lon + 1) * dx]], {
             color: indicatorColor(peak, [1, 2, 4]), fillOpacity: .5, weight: 1
-          }).bindTooltip(`${grid.sampled ? "Pico na réplica ilustrativa" : "Média dos picos"}: ${formatNumber(peak, 2)} voos/5 min<br>${formatNumber(grid.replicas)} réplicas`).addTo(view.data);
+          }).bindTooltip(`${grid.sampled ? "Pico na réplica ilustrativa" : "Média dos picos"}: ${formatNumber(peak, 2)} voos/5 min (helicópteros e eVTOL, nos dois sentidos)<br>${formatNumber(grid.replicas)} réplicas`).addTo(view.data);
           const center = layer.getBounds().getCenter();
           resources.push({type: "Quadrícula", label: `Célula ${formatNumber(center.lat, 3)}°, ${formatNumber(center.lng, 3)}°`,
             center, layer, score: peak, unit: "voos/5 min",

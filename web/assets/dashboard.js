@@ -197,7 +197,7 @@ function escapeHtml(value) {
 }
 
 const kpaNames = {safety: "Segurança", efficiency: "Eficiência", capacity: "Capacidade", predictability: "Previsibilidade", equity: "Equidade"};
-const cardPanels = Object.keys(kpaNames).filter(panel => panel !== "capacity");
+const cardPanels = Object.keys(kpaNames);
 // Only explicitly listed Product III KPIs may cross the presentation boundary.
 // The raw publication and internal audit fields remain unchanged.
 const kpiSeries = {
@@ -221,8 +221,15 @@ const kpiSeries = {
     ["efficiency.trajectory_conformity.mean_executed_horizontal_inefficiency_ratio", "% na trajetória executada", 100]],
   trajectory_conformity: [["efficiency.trajectory_conformity.mean_trajectory_conformity_ratio", "% em relação à distância planejada", 100],
     ["efficiency.trajectory_conformity.mean_additional_distance_m", "m de diferença média em relação ao plano"]],
-  throughput: [], practical_capacity: [], utilization: [],
-  flight_time_variability: [], punctuality: [], relative_degradation: [],
+  throughput: [], practical_capacity: [],
+  utilization: [["capacity.waypoint_utilization.mean", "utilização média dos waypoints"], ["capacity.waypoint_utilization.p95", "utilização no percentil 95"],
+    ["capacity.waypoint_utilization.over_pct", "% das janelas de 5 min com utilização acima de 1"]],
+  flight_time_variability: [["predictability.flight_time_variability.median_sd_s", "s: mediana do desvio-padrão por par OD"],
+    ["predictability.flight_time_variability.p90_sd_s", "s: percentil 90 do desvio-padrão por par OD"],
+    ["predictability.flight_time_variability.share_over_60_pct", "% dos pares com desvio-padrão acima de 60 s"]],
+  punctuality: [["predictability.punctuality.otp5_pct", "% dos voos com chegada até 5 min da nominal"],
+    ["predictability.punctuality.otp1_pct", "% dos voos com chegada até 1 min da nominal"]],
+  relative_degradation: [],
   group_mean_delay: [["equity.group_mean_delay_min.helicoptero", "min: helicópteros geridos"],
     ["equity.group_mean_delay_min.eVTOL", "min: eVTOL geridos"],
     ["equity.group_mean_delay_min.aerodromo", "min: voos com origem em aeródromo"],
@@ -234,7 +241,9 @@ const kpiSeries = {
 // Delay and equity cards: the report's metrics, from the schedules of the traffic management. A line without a value
 // (a group with no managed flight, the hold of a managed configuration) is left out; an inapplicable card says why.
 const delayStatus = {ground_delay: "efficiency.ground_delay", airborne_delay: "efficiency.airborne_delay", total_delay: "efficiency.total_delay",
-  group_mean_delay: "equity", delay_dispersion: "equity", delay_cv: "equity"};
+  group_mean_delay: "equity", delay_dispersion: "equity", delay_cv: "equity",
+  flight_time_variability: "predictability.flight_time_variability", punctuality: "predictability.punctuality",
+  relative_degradation: "predictability.relative_degradation", utilization: "capacity.waypoint_utilization"};
 function delayCard(metric, dashboard) {
   const status = delayStatus[metric.id].split(".").reduce((object, part) => object?.[part], dashboard);
   if (!status) return "";
@@ -243,10 +252,11 @@ function delayCard(metric, dashboard) {
     const raw = numericValue(dashboard, path);
     return raw == null ? "" : `<p>${escapeHtml(displayValue(raw * scale, unit))}</p>`;
   }).join("");
-  return lines + (status.note ? `<p><small>${escapeHtml(status.note)}</small></p>` : "");
+  const extra = (status.lines || []).map(line => `<p>${escapeHtml(line)}</p>`).join("");
+  return lines + extra + (status.note ? `<p><small>${escapeHtml(status.note)}</small></p>` : "");
 }
 const resourceSeries = {
-  throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)", utilization: "Utilização (razão)"
+  throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)"
 };
 const stabilityLabels = {};
 const stabilityScales = {};
@@ -347,7 +357,6 @@ function renderMetrics(dashboard) {
         return `<p>${escapeHtml(unit === "eventos" ? eventCount(value, run.replica_count) : displayValue(value, unit))}</p>`;
       }).join("");
       if (metric.id === "loss_of_separation") values += lowcCriteria(run);
-      if (Object.hasOwn(delayStatus, metric.id)) values = delayCard(metric, dashboard) || values;
       if (metric.id === "trajectory_conformity" && values) values += "<p><small>Valores negativos indicam trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</small></p>";
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
@@ -359,10 +368,11 @@ function renderMetrics(dashboard) {
         const reference = row?.reference_variant_key;
         values = riskRatioCard(row, reference);
       }
-      if (resourceSeries[metric.id]) values = "<p>Resultados por recurso na tabela abaixo.</p>";
+      if (resourceSeries[metric.id]) values = "<p>Resultados por recurso no mapa e no ranking acima.</p>";
       if (metric.id === "flight_time_variability" && run.indicator_maps?.od_pairs?.features?.some(feature => feature.properties.iqr_s != null)) {
         values = "<p>IQR e desvio padrão por par OD no mapa.</p>";
       }
+      if (Object.hasOwn(delayStatus, metric.id)) values = delayCard(metric, dashboard) || values;
       if (!values) values = "<p>Indisponível</p><small>Sem cálculo ou dados disponíveis para este indicador.</small>";
       const estimate = metric.id === "estimated_mac" ? "<small>Estimativa probabilística pela Eq. 3.2.</small>" : "";
       return `<article class="metric" data-kpi="${metric.id}"><h3>${escapeHtml(metric.name)}</h3><div class="kpi-value">${values}</div>${estimate}<small>${escapeHtml(metric.pdf_reference)}</small></article>`;
@@ -471,7 +481,7 @@ function publicStabilityEntries(run, metric) {
   if (metric.id === "horizontal_efficiency" && !entries.some(([key]) => key === "efficiency.trajectory_conformity.mean_executed_horizontal_inefficiency_ratio")) {
     paths.set("efficiency.mean_horizontal_inefficiency_pct", "% executada");
   }
-  return entries.filter(([key]) => paths.has(key) || (resourceSeries[metric.id] && /^(od_pairs|trajectory_groups|planned_reh) · /.test(key) && key.endsWith(` · ${resourceSeries[metric.id]}`)))
+  return entries.filter(([key]) => paths.has(key))
     .map(([key, data]) => {
       const label = paths.has(key) ? `${metric.name} (${paths.get(key)})` : `${metric.name} · ${key.split(" · ").slice(0, -1).join(" · ")}`;
       stabilityLabels[key] = label;
