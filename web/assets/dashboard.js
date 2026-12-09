@@ -201,6 +201,7 @@ const resourceSeries = {
   throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)", utilization: "Utilização (razão)"
 };
 const stabilityLabels = {};
+const stabilityScales = {};
 function publicCatalog(panel) {
   return (window.__UAM_METRIC_CATALOG__?.metrics || []).filter(m => m.kpa === kpaNames[panel] && Object.hasOwn(kpiSeries, m.id));
 }
@@ -389,8 +390,10 @@ function renderCharts(dashboard) {
     document.getElementById(`charts-${panel}`).innerHTML = publicCatalog(panel).flatMap(metric =>
       publicStabilityEntries(run, metric).filter(([, data]) => Array.isArray(data.values))
         .map(([key, data]) => {
-          const values = data.denominators ? data.values.map((value, i) =>
-            value == null || !(data.denominators[i] > 0) ? null : value / data.denominators[i]) : data.values;
+          const scale = stabilityScales[key] || 1;
+          const values = (data.denominators ? data.values.map((value, i) =>
+            value == null || !(data.denominators[i] > 0) ? null : value / data.denominators[i]) : data.values)
+            .map(value => value == null ? null : value * scale);
           return `<article class="chart-card" data-kpi="${metric.id}"><h3>${escapeHtml(stabilityLabels[key])}</h3>${boxplotSvg(values, stabilityLabels[key])}</article>`;
         })
     ).join("");
@@ -409,6 +412,7 @@ function publicStabilityEntries(run, metric) {
   const panels = run.stability?.panels || {};
   const entries = Object.entries(Object.assign({}, ...Object.values(panels)));
   const paths = new Map(kpiSeries[metric.id] || []);
+  const scales = new Map((kpiSeries[metric.id] || []).map(([path, , scale = 1]) => [path, scale]));
   // Legacy packages preserve executed HFE in percent, not as a ratio.
   if (metric.id === "horizontal_efficiency" && !entries.some(([key]) => key === "efficiency.trajectory_conformity.mean_executed_horizontal_inefficiency_ratio")) {
     paths.set("efficiency.mean_horizontal_inefficiency_pct", "% executada");
@@ -417,6 +421,7 @@ function publicStabilityEntries(run, metric) {
     .map(([key, data]) => {
       const label = paths.has(key) ? `${metric.name} (${paths.get(key)})` : `${metric.name} · ${key.split(" · ").slice(0, -1).join(" · ")}`;
       stabilityLabels[key] = label;
+      stabilityScales[key] = scales.get(key) || 1;
       return [key, data];
     });
 }

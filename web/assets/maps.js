@@ -1003,6 +1003,10 @@ const indicatorViews = new Map();
 // Larger values are darker against the light basemap.
 const indicatorColors = ["#FDAC9E", "#D29343", "#3C6D56", "#011959"];
 const unavailableColor = "#64748b";
+// Efficiency map: routes without excess (mean positive excess equal to zero: no flight longer than the reference) have
+// a band of their own, apart from the routes with an excess of up to 5%.
+const efficiencyThresholds = [0, 5, 15, 30];
+const efficiencyColors = ["#A9C6D8", ...indicatorColors];
 
 function indicatorColor(value, thresholds) {
   if (!Number.isFinite(value)) return unavailableColor;
@@ -1227,7 +1231,7 @@ function renderIndicatorMap(refresh = false) {
     const planned = document.getElementById("efficiency-map-planned").checked;
     const metric = document.getElementById("efficiency-map-metric").value;
     const selected = feature => Number.isFinite(feature.properties[metric]) &&
-      document.getElementById(`efficiency-band-${indicatorBand(feature.properties[metric], [5, 15, 30])}`).checked;
+      document.getElementById(`efficiency-band-${indicatorBand(feature.properties[metric], efficiencyThresholds)}`).checked;
     view.tracks = null;
     if (planned && layers.planned_routes?.features.some(selected)) {
       draw(layers.planned_routes, {filter: selected, style: {color: "#475569", weight: 5, dashArray: "6 6", opacity: .35},
@@ -1237,7 +1241,7 @@ function renderIndicatorMap(refresh = false) {
     if (present(layers.mean_tracks)) {
       const maxFlights = layers.mean_tracks.features.reduce((max, f) => Math.max(max, f.properties.flights), 1);
       view.trackStyle = ({properties: p}) => ({
-        color: indicatorColor(p[metric], [5, 15, 30]), weight: 4,
+        color: Number.isFinite(p[metric]) ? efficiencyColors[indicatorBand(p[metric], efficiencyThresholds)] : unavailableColor, weight: 4,
         opacity: .05 + Number(document.getElementById("efficiency-intensity").value) / 100 *
           (.18 + .65 * Math.sqrt(p.flights / maxFlights))
       });
@@ -1246,8 +1250,8 @@ function renderIndicatorMap(refresh = false) {
           `${formatNumber(p.flights)} voos nesta rota<br>Distância excedente em relação à linha reta: ${percent(p.horizontal_excess_pct)}<br>Distância excedente em relação ao plano: ${percent(p.conformity_excess_pct)}`)});
       const count = view.tracks.getLayers().length;
       messages.push(`${count} de ${layers.mean_tracks.features.length} trajetórias médias nas faixas selecionadas.`);
-      ["Até 5%", ">5 a 15%", ">15 a 30%", "Acima de 30%"].forEach((label, i) => {
-        if (document.getElementById(`efficiency-band-${i}`).checked) legend.push([indicatorColors[i], label]);
+      ["Sem excesso", "Mais de 0 até 5%", "Mais de 5 até 15%", "Mais de 15 até 30%", "Acima de 30%"].forEach((label, i) => {
+        if (document.getElementById(`efficiency-band-${i}`).checked) legend.push([efficiencyColors[i], label]);
       });
     } else messages.push(layers.mean_tracks ? "Nenhum voo com cobertura suficiente para comparar plano e execução." : "Trajetórias médias indisponíveis para esta configuração.");
   }
