@@ -151,14 +151,13 @@
         <h2>Eficiência</h2>
         <section class="indicator-map" aria-labelledby="indicator-title-efficiency">
           <h3 id="indicator-title-efficiency">Rotas planejadas e trajetórias médias</h3>
-          <p>Compare o plano com a trajetória média dos voos associados à mesma rota. A cor indica a faixa de distância excedente média. A faixa sem excesso reúne as rotas em que nenhum voo ficou mais longo que a referência (a linha reta, na eficiência horizontal, ou o plano, na conformidade); nas demais faixas, os voos mais curtos que a referência, comuns pela antecipação das curvas, contam como excesso nulo na média. Trechos compartilhados por várias trajetórias médias ficam mais intensos. Rotas com mais voos também recebem maior opacidade.</p>
+          <p>Compare o plano com a trajetória média dos voos associados à mesma rota. A cor indica a faixa de distância excedente média. Na conformidade, as trajetórias mais curtas que o plano, comuns pela antecipação das curvas, entram como excesso nulo. Trechos compartilhados por várias trajetórias médias ficam mais intensos. Rotas com mais voos também recebem maior opacidade.</p>
           <div class="indicator-controls"><label>Colorir por <select id="efficiency-map-metric"><option value="horizontal_excess_pct">Eficiência horizontal</option><option value="conformity_excess_pct">Conformidade com o plano</option></select></label><label><input type="checkbox" id="efficiency-map-planned" checked /> Rotas planejadas</label></div>
           <fieldset id="efficiency-bands" class="indicator-controls"><legend>Distância excedente média</legend>
-            <label><input type="checkbox" id="efficiency-band-0" checked /> Sem excesso</label>
-            <label><input type="checkbox" id="efficiency-band-1" checked /> Mais de 0 até 5%</label>
-            <label><input type="checkbox" id="efficiency-band-2" checked /> Mais de 5 até 15%</label>
-            <label><input type="checkbox" id="efficiency-band-3" checked /> Mais de 15 até 30%</label>
-            <label><input type="checkbox" id="efficiency-band-4" checked /> Acima de 30%</label>
+            <label><input type="checkbox" id="efficiency-band-0" checked /> Até 5%</label>
+            <label><input type="checkbox" id="efficiency-band-1" checked /> Mais de 5 até 15%</label>
+            <label><input type="checkbox" id="efficiency-band-2" checked /> Mais de 15 até 30%</label>
+            <label><input type="checkbox" id="efficiency-band-3" checked /> Acima de 30%</label>
           </fieldset>
           <label>Intensidade das trajetórias <input type="range" id="efficiency-intensity" min="1" max="100" value="45" /></label>
           <p id="indicator-status-efficiency" class="indicator-status" role="status"></p>
@@ -279,6 +278,6 @@
     <script src="assets/lowc_criterios.js?v=a4c97f854039"></script>
     <script src="assets/dashboard.js?v=810a260c6f09"></script>
     <script src="assets/circea_model.js?v=cdb84f6afe57"></script>
-    <script src="assets/maps.js?v=6ec90fc2f1db"></script>
+    <script src="assets/maps.js?v=618b26fadee6"></script>
 </body>
 </html>
