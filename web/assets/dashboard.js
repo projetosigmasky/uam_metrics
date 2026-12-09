@@ -189,10 +189,10 @@ const kpiSeries = {
   flight_time: [["efficiency.mean_flight_time_min", "min"]],
   distance: [["efficiency.mean_distance_nm", "NM"]],
   horizontal_efficiency: [
-    ["efficiency.trajectory_conformity.mean_planned_horizontal_inefficiency_ratio", "razão planejada"],
-    ["efficiency.trajectory_conformity.mean_executed_horizontal_inefficiency_ratio", "razão executada"]],
-  trajectory_conformity: [["efficiency.trajectory_conformity.mean_trajectory_conformity_ratio", "TC (razão)"],
-    ["efficiency.trajectory_conformity.mean_additional_distance_m", "ED (m)"]],
+    ["efficiency.trajectory_conformity.mean_planned_horizontal_inefficiency_ratio", "% na rota planejada", 100],
+    ["efficiency.trajectory_conformity.mean_executed_horizontal_inefficiency_ratio", "% na trajetória executada", 100]],
+  trajectory_conformity: [["efficiency.trajectory_conformity.mean_trajectory_conformity_ratio", "% em relação à distância planejada", 100],
+    ["efficiency.trajectory_conformity.mean_additional_distance_m", "m de diferença média em relação ao plano"]],
   throughput: [], practical_capacity: [], utilization: [],
   flight_time_variability: [], punctuality: [], relative_degradation: [],
   group_mean_delay: [], delay_dispersion: [], delay_cv: []
@@ -234,14 +234,31 @@ function displayValue(value, unit) {
   // Preserve the scale of very small nonzero estimates and rates.
   const number = value !== 0 && Math.abs(value) < .01
     ? value.toExponential(2).replace(".", ",") : formatNumber(value, 2);
-  return `${number} ${unit}`.trim();
+  return (unit.startsWith("%") ? `${number}${unit}` : `${number} ${unit}`).trim();
 }
 // LoWC of the selected configuration counted at the three horizontal criteria (assets/lowc_criterios.js, as in Appendix B.3).
 function lowcCriteria(run) {
   const values = window.__UAM_LOWC_CRITERIA__?.[run?.metadata?.scenario_key];
   if (!values) return "";
   const [c03, c06, c10] = values.map(formatCount);
-  return `<p><small>LoWC desta configuração nos três critérios de separação: 0,3 NM: ${c03} · 0,6 NM: ${c06} · 1,0 NM: ${c10} eventos por réplica (média).</small></p>`;
+  const own = runDimensions(run)?.lowc_distance_nm ?? 1;
+  return `<p><small>LoWC principal no critério de ${formatNumber(own, 1)} NM. A mesma configuração, contada nos três critérios: 0,3 NM: ${c03} · 0,6 NM: ${c06} · 1,0 NM: ${c10} eventos por réplica (média).</small></p>`;
+}
+
+// Risk ratio: estimated MAC rate of this configuration over that of its reference (the unmanaged configuration of the same
+// architecture and stage, or C1 for C2), in the same operating condition.
+function riskRatioCard(row, reference) {
+  const rows = state.comparison?.days?.flatMap(day => day.rows || []) || [];
+  if (!reference) return "<p>Indisponível</p><small>Referência não informada.</small>";
+  if (String(row?.variant_key || "").toLowerCase() === String(reference).toLowerCase())
+    return "<p>Não se aplica</p><small>Esta configuração é a referência das comparações de risco.</small>";
+  const ref = rows.find(item => String(item.variant_key || "").toLowerCase() === String(reference).toLowerCase());
+  const dims = ref?.scenario_dimensions || {};
+  const family = String(ref?.scenario_key || reference).toUpperCase().split(".")[0];
+  const name = row?.disturbed ? ({C3: "C5", C4: "C6", C7: "C9", C8: "C10"}[family] || family) : family;
+  const arch = dims.airspace === "dedicated_uam" ? "corredores dedicados" : "REH compartilhada";
+  const stage = dims.vertiports ? `, ${dims.vertiports} vertiportos` : "";
+  return `<p>${escapeHtml(displayValue(valueAt(row, "risk_ratio_vs_reference"), ""))}</p><small>Razão entre a taxa estimada de MAC desta configuração e a de ${escapeHtml(name)} (${arch}, sem gestão${stage}), na mesma condição operacional.</small>`;
 }
 
 function eventCount(value, replicas) {
@@ -258,6 +275,7 @@ function initKpiPickers() {
   for (const panel of cardPanels) {
     const picker = document.getElementById(`select-kpi-${panel}`);
     for (const metric of publicCatalog(panel)) picker.add(new Option(metric.name, metric.id));
+    if (panel === "safety" && document.getElementById("evtol-airport-safety")) picker.add(new Option("eVTOL × tráfego aeroportuário (FR24)", "evtol_airport"));
     picker.addEventListener("change", () => applyKpiSelection(panel, picker.value));
   }
 }
@@ -269,20 +287,22 @@ function renderMetrics(dashboard) {
   const run = state.runs[state.activeRunIndex];
   for (const panel of cardPanels) {
     document.getElementById(`kpis-${panel}`).innerHTML = publicCatalog(panel).map(metric => {
-      let values = (kpiSeries[metric.id] || []).map(([path, unit]) => {
-        const value = numericValue(dashboard, path);
+      let values = (kpiSeries[metric.id] || []).map(([path, unit, scale = 1]) => {
+        const raw = numericValue(dashboard, path);
+        const value = raw == null ? null : raw * scale;
         return `<p>${escapeHtml(unit === "eventos" ? eventCount(value, run.replica_count) : displayValue(value, unit))}</p>`;
       }).join("");
       if (metric.id === "loss_of_separation") values += lowcCriteria(run);
+      if (metric.id === "trajectory_conformity" && values) values += "<p><small>Valores negativos indicam trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</small></p>";
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
         const rate = numericValue(dashboard, "safety.expected_mac_per_100k_flight_hours");
-        values = `<p>${escapeHtml(displayValue(target == null ? null : target * 100000, "MAC/100.000 h de voo"))}</p><p>${rate == null || target == null ? "Comparação indisponível" : rate <= target * 100000 ? "Nível de Segurança ≤ TLS" : "Nível de Segurança > TLS"}</p>`;
+        values = `<p>${escapeHtml(displayValue(target == null ? null : target * 100000, "MAC/100.000 h de voo"))}</p><p>${rate == null || target == null ? "Comparação indisponível" : rate <= target * 100000 ? "Nível de Segurança ≤ TLS" : "Nível de Segurança > TLS"}</p><small>Comparação indicativa com o TLS provisório do Produto III; não constitui demonstração de cumprimento da meta.</small>`;
       }
       if (metric.id === "risk_ratio") {
         const row = comparisonRow();
         const reference = row?.reference_variant_key;
-        values = `<p>${escapeHtml(displayValue(valueAt(row, "risk_ratio_vs_reference"), ""))}</p><small>${reference ? "Referência configurada · " + escapeHtml(reference.toUpperCase()) : "Referência não informada"}</small>`;
+        values = riskRatioCard(row, reference);
       }
       if (resourceSeries[metric.id]) values = "<p>Resultados por recurso na tabela abaixo.</p>";
       if (metric.id === "flight_time_variability" && run.indicator_maps?.od_pairs?.features?.some(feature => feature.properties.iqr_s != null)) {
@@ -301,8 +321,11 @@ function evtolAirportCards(data) {
     return [["eVTOL × tráfego aeroportuário", [reason]]];
   }
   const airports = data.events_by_airport || {};
-  const perAirport = ["SBSP", "SBGR", "SBKP"].map(code =>
-    `${code}: ${formatCount(airports[code]?.lowc_events ?? 0)} LoWC · ${formatCount(airports[code]?.nmac_events ?? 0)} NMAC`);
+  // Zero only for an airport covered by the FR24 source (no event); otherwise unavailable. Viracopos is outside the region.
+  const covered = new Set(data.source?.airports || []);
+  const perAirport = ["SBSP", "SBGR"].map(code => covered.has(code)
+    ? `${code}: ${formatCount(airports[code]?.lowc_events ?? 0)} LoWC · ${formatCount(airports[code]?.nmac_events ?? 0)} NMAC`
+    : `${code}: indisponível`);
   return [
     ["Perda de separação (LoWC)", [eventCount(data.lowc_events, data.replica_count), displayValue(data.lowc_per_flight_hour, "eventos/h de voo eVTOL")]],
     ["NMAC", [eventCount(data.nmac_events, data.replica_count), displayValue(data.nmac_per_flight_hour, "eventos/h de voo eVTOL")]],
@@ -315,10 +338,10 @@ function evtolAirportCards(data) {
 function evtolAirportNote(data) {
   const source = data?.source || {};
   const t = data?.thresholds || {};
-  const day = source.peak_day_local ? `dia de pico de ${source.peak_day_local.split("-").reverse().join("/")} (SBSP)` : "dia de pico";
+  const day = source.peak_day_local ? `${source.peak_day_local.split("-").reverse().join("/")}, dia de maior movimento de Congonhas no mês` : "dia de maior movimento de Congonhas";
   const limits = t.lowc_horizontal_m == null ? "" : ` LoWC: H < ${formatNumber(t.lowc_horizontal_m)} m e V < ${formatNumber(t.lowc_vertical_m, 2)} m; NMAC: H < ${formatNumber(t.nmac_horizontal_m)} m e V < ${formatNumber(t.nmac_vertical_m)} m.`;
   const replicas = data?.available ? ` Média de ${data.replica_count || 1} réplicas.` : "";
-  return `Análise separada: somente os eVTOL, em relação ao tráfego dos aeroportos de Congonhas (SBSP), Guarulhos (SBGR) e Viracopos (SBKP) registrado pelo FlightRadar24 (FR24) em ${day}; os helicópteros ficam na análise acima. Taxas por operação e hora de voo de eVTOL.${limits}${replicas}`;
+  return `Análise separada: somente os eVTOL, em relação ao tráfego comercial dos aeroportos de Congonhas (SBSP) e Guarulhos (SBGR) registrado pelo Flightradar24 (FR24) em ${day}; os helicópteros ficam na análise acima. Taxas por hora de voo de eVTOL.${limits}${replicas}`;
 }
 function renderEvtolAirport(dashboard) {
   const container = document.getElementById("evtol-airport-safety");
@@ -356,7 +379,7 @@ function boxplotSvg(values, label) {
       <path class="boxplot-mean" d="M124 ${y(average)} H196"/>
       ${rows.filter(value => value < lower || value > upper).map(value => `<circle class="boxplot-outlier" cx="160" cy="${y(value)}" r="3"><title>${number(value)}</title></circle>`).join("")}
     </svg>
-    <figcaption>${summary}<br>${rows.length} de ${values.length} réplicas válidas. Caixa do 1º ao 3º quartil, média em linha tracejada e hastes até 1,5 vez o intervalo interquartil.</figcaption>
+    <figcaption>${summary}<br>${rows.length} de ${values.length} réplicas válidas. Caixa do 1º ao 3º quartil, média em linha tracejada e hastes até os valores observados mais extremos dentro de 1,5 vez o intervalo interquartil.</figcaption>
   </figure>`;
 }
 

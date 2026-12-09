@@ -178,7 +178,7 @@ function render3DVisualization(data, conflicts) {
   viewer3d.currentTime = data.sim_start_s;
   setText(
     "viewer3d-note",
-    `Superfície de referência a ${formatNumber(data.ground_plane_msl_ft, 0)} pés (${formatNumber(data.ground_plane_msl_m, 0)} m) acima do nível médio do mar. Arraste para girar e use a roda para aproximar.`
+    `Superfície de referência a ${formatNumber(data.ground_plane_msl_ft, 0)} pés (${formatNumber(data.ground_plane_msl_m, 0)} m) acima do nível médio do mar. A escala vertical é exagerada; a vista não serve para avaliar separações. Arraste para girar e use a roda para aproximar.`
   );
   const timeline = document.getElementById("viewer3d-time");
   timeline.min = data.sim_start_s;
@@ -243,7 +243,7 @@ function conflictEventClass(feature) {
 
 function conflictEventLabel(feature) {
   const eventClass = conflictEventClass(feature);
-  return eventClass === "mac" ? "MAC" : eventClass === "nmac" ? "NMAC" : "LoWC";
+  return eventClass === "mac" ? "MAC" : eventClass === "nmac" ? "NMAC" : "LoWC sem NMAC";
 }
 
 
@@ -392,7 +392,7 @@ function draw3D() {
   for (const feature of activeConflicts) activeCounts[conflictEventClass(feature)] += 1;
   setText(
     "viewer3d-status",
-    `${activeCount} aeronaves · ${activeCounts.lowc} LoWC sem NMAC · ${activeCounts.nmac} NMAC · ${activeCounts.mac} MAC em curso`
+    `${activeCount} aeronaves · ${activeCounts.lowc} LoWC sem NMAC · ${activeCounts.nmac} NMAC`
   );
 }
 
@@ -611,7 +611,7 @@ function renderMapLayers(tracks, plannedRoutes, officialReh, conflicts, heatmap,
           (p.altitude_min_ft != null || p.altitude_max_ft != null
             ? `<br>Altitude ${formatNumber(p.altitude_min_ft, 0)}-${formatNumber(p.altitude_max_ft, 0)} ft`
             : p.altitude_compulsory_ft != null
-              ? `<br>Altitude compulsoria ${formatNumber(p.altitude_compulsory_ft, 0)} ft`
+              ? `<br>Altitude compulsória ${formatNumber(p.altitude_compulsory_ft, 0)} ft`
               : "") +
           (p.source_identifier ? `<br>Fonte ${escapeHtml(p.source_identifier)}` : "")
       );
@@ -1137,7 +1137,7 @@ function drawCirceaGrid(view, run, layers, legend, messages) {
   const source = full ? `${full.replicas} réplicas, com registros a cada segundo` :
     data ? `Réplica ilustrativa${replica == null ? "" : ` (réplica ${replica})`}` : "";
   messages.push("18 quadrículas da Área de Controle Helicóptero. Os limites internos aproximam o desenho da CIRCEA 100-116, que não publica as suas coordenadas; todas as altitudes são consideradas.");
-  if (data) messages.push(`${source}. Cada cor mostra a fração dos instantes com registros em que o número de aeronaves na quadrícula alcançou ou excedeu o limite de referência.`);
+  if (data) messages.push(`${source}. Cada cor mostra a fração dos instantes observados com pelo menos uma aeronave na quadrícula, o limite de referência adotado no modelo; a ocupação por mais de uma aeronave ao mesmo tempo é analisada no relatório.`);
   else messages.push("Ocupação indisponível para este cenário.");
   for (const feature of model.grid.features) {
     const {resource_id: label, capacity} = feature.properties;
@@ -1147,13 +1147,13 @@ function drawCirceaGrid(view, run, layers, legend, messages) {
     const layer = L.polygon(L.GeoJSON.coordsToLatLngs(feature.geometry.coordinates, 1), {
       color: "#334155", weight: 1.5, fillColor, fillOpacity: .72
     }).addTo(view.data);
-    layer.bindTooltip(`${escapeHtml(label)} · ${escapeHtml(displayValue(pct, "%"))} dos instantes no limite ou acima<br>Limite: ${capacity} aeronave(s)`);
+    layer.bindTooltip(`${escapeHtml(label)} · ${escapeHtml(displayValue(pct, "%"))} dos instantes com a quadrícula ocupada<br>Limite de referência: ${capacity} aeronave`);
     resources.push({type: "Quadrícula", label, layer, center: layer.getBounds().getCenter(),
-      metrics: [["Tempo observado no limite ou acima", pct, "%"], ["Limite de referência", capacity, "aeronave(s)"],
-        ["Ocupação máxima observada", cell?.peak, "aeronave(s)"], ["Instantes no limite ou acima", cell?.at_limit, "instantes"],
+      metrics: [["Tempo com a quadrícula ocupada", pct, "%"], ["Limite de referência", capacity, "aeronave(s)"],
+        ["Ocupação máxima observada", cell?.peak, "aeronave(s)"], ["Instantes com a quadrícula ocupada", cell?.at_limit, "instantes"],
         ["Total de instantes observados", data?.observations, "instantes"]]});
   }
-  if (data?.observations > 0) ["0%", ">0 a 5%", ">5 a 20%", "Acima de 20%"].forEach((label, i) => legend.push([indicatorColors[i], `${label} dos instantes no limite ou acima`]));
+  if (data?.observations > 0) ["0%", ">0 a 5%", ">5 a 20%", "Acima de 20%"].forEach((label, i) => legend.push([indicatorColors[i], `${label} dos instantes com a quadrícula ocupada`]));
   else legend.push([unavailableColor, "Sem observações"]);
   return resources;
 }
@@ -1231,7 +1231,7 @@ function renderIndicatorMap(refresh = false) {
     view.tracks = null;
     if (planned && layers.planned_routes?.features.some(selected)) {
       draw(layers.planned_routes, {filter: selected, style: {color: "#475569", weight: 5, dashArray: "6 6", opacity: .35},
-        onEachFeature: (feature, layer) => layer.bindTooltip(`${escapeHtml(feature.properties.route_id)} · rota planejada`)});
+        onEachFeature: (feature, layer) => layer.bindTooltip("Rota planejada")});
       legend.push(["#475569", "Traçado planejado (tracejado)"]);
     }
     if (present(layers.mean_tracks)) {
@@ -1291,16 +1291,16 @@ function renderIndicatorMap(refresh = false) {
         const [lon, lat] = feature.geometry.coordinates;
         const layer = L.circleMarker([lat, lon], {radius: 6, color: "#172033", weight: 1.5,
           fillColor: indicatorColors[band], fillOpacity: 1
-        }).bindTooltip(`${escapeHtml(feature.properties.label)} · ${displayValue(ranking.capacity_reference_per_hour, "ops/h")} (P95)`).addTo(view.data);
+        }).bindTooltip(`${escapeHtml(feature.properties.label)} · ${displayValue(ranking.capacity_reference_per_hour, "operações/h")} (fluxo de referência)`).addTo(view.data);
         resources.push({type: "Waypoint", label: feature.properties.label, center: layer.getLatLng(), layer,
-          score: ranking.capacity_reference_per_hour, unit: "ops/h",
-          metrics: [["Capacidade de referência (P95)", ranking.capacity_reference_per_hour, "ops/h"],
-            ["Média dos picos por réplica", ranking.mean_peak_throughput_per_hour, "ops/h"],
-            ["Throughput médio", ranking.mean_throughput_per_hour, "ops/h"]]});
+          score: ranking.capacity_reference_per_hour, unit: "operações/h",
+          metrics: [["Fluxo de referência (percentil 95)", ranking.capacity_reference_per_hour, "operações/h"],
+            ["Média dos picos por réplica", ranking.mean_peak_throughput_per_hour, "operações/h"],
+            ["Fluxo médio", ranking.mean_throughput_per_hour, "operações/h"]]});
         count++;
       }
       ["0", "4", "8", "12 ou mais"].forEach((label, i) => {
-        if (document.getElementById(`capacity-band-${i}`).checked) legend.push([indicatorColors[i], `Waypoint: ${label} ops/h`]);
+        if (document.getElementById(`capacity-band-${i}`).checked) legend.push([indicatorColors[i], `Waypoint: ${label} operações/h`]);
       });
       if (!count) messages.push("Nenhum waypoint com estimativa nas faixas selecionadas.");
     }

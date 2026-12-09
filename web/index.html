@@ -99,7 +99,7 @@
             <p class="eyebrow">Espaço aéreo em três dimensões</p>
             <h2 id="viewer3d-title">Trajetórias e conflitos ao longo da simulação</h2>
           </div>
-          <p class="viewer3d-note" id="viewer3d-note">Superfície de referência a 2.621 pés acima do nível médio do mar. Arraste para girar e use a roda para aproximar.</p>
+          <p class="viewer3d-note" id="viewer3d-note">Superfície de referência a 2.621 pés acima do nível médio do mar. A escala vertical é exagerada; a vista não serve para avaliar separações. Arraste para girar e use a roda para aproximar.</p>
         </div>
         <div class="viewer3d-controls" aria-label="Controles da visualização 3D">
           <button id="viewer3d-play" type="button">Reproduzir</button>
@@ -131,9 +131,8 @@
           <div class="viewer3d-legend" aria-label="Legenda da visualização 3D">
             <span><i class="viewer3d-dot evtol"></i>eVTOL</span>
             <span><i class="viewer3d-dot helicopter"></i>Helicóptero</span>
-            <span><i class="viewer3d-dot lowc"></i>LoWC</span>
+            <span><i class="viewer3d-dot lowc"></i>LoWC sem NMAC</span>
             <span><i class="viewer3d-dot nmac"></i>NMAC</span>
-            <span><i class="viewer3d-dot mac"></i>MAC</span>
           </div>
         </div>
       </section>
@@ -142,7 +141,7 @@
         <div class="metric-grid" id="kpis-safety"></div>
         <section class="evtol-airport" aria-labelledby="evtol-airport-title">
           <h3 id="evtol-airport-title">eVTOL × tráfego aeroportuário (FR24)</h3>
-          <p id="evtol-airport-note">Análise separada: somente eVTOLs contra o tráfego registrado dos aeroportos.</p>
+          <p id="evtol-airport-note">Análise separada: somente os eVTOL, em relação ao tráfego comercial registrado em Congonhas e Guarulhos.</p>
           <div class="metric-grid" id="evtol-airport-safety"></div>
         </section>
         <div id="charts-safety" class="charts"></div>
@@ -151,7 +150,7 @@
         <h2>Eficiência</h2>
         <section class="indicator-map" aria-labelledby="indicator-title-efficiency">
           <h3 id="indicator-title-efficiency">Rotas planejadas e trajetórias médias</h3>
-          <p>Compare o plano com a trajetória média dos voos associados à mesma rota. A cor indica a faixa de distância excedente média. Trechos compartilhados por várias trajetórias médias ficam mais intensos. Rotas com mais voos também recebem maior opacidade.</p>
+          <p>Compare o plano com a trajetória média dos voos associados à mesma rota. A cor indica a faixa de distância excedente média. Na conformidade, as trajetórias mais curtas que o plano, comuns pela antecipação das curvas, entram como excesso nulo. Trechos compartilhados por várias trajetórias médias ficam mais intensos. Rotas com mais voos também recebem maior opacidade.</p>
           <div class="indicator-controls"><label>Colorir por <select id="efficiency-map-metric"><option value="horizontal_excess_pct">Eficiência horizontal</option><option value="conformity_excess_pct">Conformidade com o plano</option></select></label><label><input type="checkbox" id="efficiency-map-planned" checked /> Rotas planejadas</label></div>
           <fieldset id="efficiency-bands" class="indicator-controls"><legend>Distância excedente média</legend>
             <label><input type="checkbox" id="efficiency-band-0" checked /> Até 5%</label>
@@ -172,8 +171,8 @@
         <h2>Capacidade</h2>
         <section class="indicator-map" aria-labelledby="indicator-title-capacity">
           <h3 id="indicator-title-capacity">Carga nos waypoints e na quadrícula</h3>
-          <p>Selecione um recurso no mapa ou no ranking para ver suas métricas. Os waypoints são classificados pelo percentil 95 do número de operações por hora. A grade de análise tem células de aproximadamente 5 km², alinhadas aos eixos norte–sul e leste–oeste, e conta voos distintos em janelas de 5 minutos. Nas 18 quadrículas da Área de Controle Helicóptero, a porcentagem indica em quantos dos instantes observados a quadrícula atingiu ou ultrapassou o seu limite de referência, de uma aeronave. Por exemplo, 5% corresponde a 5 de cada 100 instantes.</p>
-          <div class="indicator-controls"><label><input type="checkbox" id="capacity-map-waypoints" checked /> Waypoints com capacidade estimada</label><label><input type="checkbox" id="capacity-map-grid" checked /> Grade de análise (células de cerca de 5 km²)</label><label><input type="checkbox" id="capacity-map-circea" /> Área de Controle Helicóptero · 18 quadrículas</label></div>
+          <p>Selecione um recurso no mapa ou no ranking para ver suas métricas. Os waypoints são classificados pelo fluxo de referência: o percentil 95 do número de operações em janelas de 15 minutos, convertido para operações por hora. É um valor empírico, que depende da demanda simulada, e não uma capacidade declarada ou máxima segura. A grade de análise tem células de aproximadamente 5 km², alinhadas aos eixos norte–sul e leste–oeste, e conta voos distintos em janelas de 5 minutos. Nas 18 quadrículas da Área de Controle Helicóptero, a porcentagem indica em quantos dos instantes observados a quadrícula estava ocupada por pelo menos uma aeronave, o limite de referência adotado no modelo; a ocupação por mais de uma aeronave ao mesmo tempo é analisada no relatório. Por exemplo, 5% corresponde a 5 de cada 100 instantes.</p>
+          <div class="indicator-controls"><label><input type="checkbox" id="capacity-map-waypoints" checked /> Waypoints com fluxo de referência</label><label><input type="checkbox" id="capacity-map-grid" checked /> Grade de análise (células de cerca de 5 km²)</label><label><input type="checkbox" id="capacity-map-circea" /> Área de Controle Helicóptero · 18 quadrículas</label></div>
           <fieldset id="capacity-bands" class="indicator-controls"><legend>Waypoints pelo percentil 95 de operações por hora</legend>
             <label><input type="checkbox" id="capacity-band-0" checked /> 0</label>
             <label><input type="checkbox" id="capacity-band-1" checked /> 4</label>
@@ -195,7 +194,7 @@
           <div class="od-layout"><aside class="od-filters" aria-label="Filtros de pares OD">
             <label>Medida<select id="predictability-map-metric"><option value="iqr_s">Intervalo interquartil</option><option value="std_s">Desvio padrão</option></select></label>
             <label>Variabilidade<select id="predictability-band"><option value="all">Todas com estimativa</option><option value="0">Até 30 s</option><option value="1">Mais de 30 até 60 s</option><option value="2">Mais de 60 até 120 s</option><option value="3">Acima de 120 s</option><option value="missing">Sem estimativa</option></select></label>
-            <label>Voos por par<select id="predictability-minimum"><option value="1">Qualquer quantidade</option><option value="5">Pelo menos 5</option><option value="10">Pelo menos 10</option><option value="50">Pelo menos 50</option></select></label>
+            <label>Voos por par (total nas réplicas)<select id="predictability-minimum"><option value="1">Qualquer quantidade</option><option value="5">Pelo menos 5</option><option value="10">Pelo menos 10</option><option value="50">Pelo menos 50</option></select></label>
             <label>Exibir<select id="predictability-limit"><option value="5">5 pares</option><option value="10">10 pares</option><option value="25">25 pares</option><option value="0">Todos</option></select></label>
             <label>Par origem–destino<select id="predictability-pair"><option value="">Todos do recorte</option></select></label>
             <small>Pares em ordem de variabilidade decrescente. Pares sem estimativa são ordenados por número de voos.</small>
@@ -213,9 +212,9 @@
         <h2>Equidade</h2>
         <section class="indicator-map" aria-labelledby="indicator-title-equity">
           <h3 id="indicator-title-equity">Pares origem–destino</h3>
-          <p>Os pares aparecem como contexto geográfico. A análise de equidade por atraso está indisponível.</p>
+          <p>Os pares aparecem apenas como contexto geográfico. Os indicadores de equidade (atraso médio por grupo, dispersão de atraso e coeficiente de variação) estão no relatório, pois dependem dos atrasos em solo da programação, que não fazem parte destes dados.</p>
           <div class="od-layout"><aside class="od-filters" aria-label="Filtros de pares OD">
-            <label>Voos por par<select id="equity-minimum"><option value="1">Qualquer quantidade</option><option value="5">Pelo menos 5</option><option value="10">Pelo menos 10</option><option value="50">Pelo menos 50</option></select></label>
+            <label>Voos por par (total nas réplicas)<select id="equity-minimum"><option value="1">Qualquer quantidade</option><option value="5">Pelo menos 5</option><option value="10">Pelo menos 10</option><option value="50">Pelo menos 50</option></select></label>
             <label>Exibir<select id="equity-limit"><option value="5">5 pares</option><option value="10">10 pares</option><option value="25">25 pares</option><option value="0">Todos</option></select></label>
             <label>Par origem–destino<select id="equity-pair"><option value="">Todos do recorte</option></select></label>
             <small>Pares em ordem de número de voos, do maior para o menor.</small>
@@ -260,9 +259,8 @@
               <span data-legend-layer="complexity"><i class="legend-swatch legend-complexity"></i>Cruzamento entre corredor e REH</span>
               <span data-legend-layer="candidate-nodes"><i class="legend-swatch legend-uam-node"></i>Waypoint UAM nomeado</span>
               <span data-legend-layer="candidate-nodes"><i class="legend-swatch legend-reh-node"></i>Ponto nomeado da REH</span>
-              <span data-legend-layer="conflicts" data-conflict="lowc"><i class="legend-swatch legend-lowc"></i>LoWC</span>
+              <span data-legend-layer="conflicts" data-conflict="lowc"><i class="legend-swatch legend-lowc"></i>LoWC sem NMAC</span>
               <span data-legend-layer="conflicts" data-conflict="nmac"><i class="legend-swatch legend-nmac"></i>NMAC</span>
-              <span data-legend-layer="conflicts" data-conflict="mac"><i class="legend-swatch legend-mac"></i>MAC</span>
             </div>
           </div>
         </section>
