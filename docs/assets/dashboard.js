@@ -21,17 +21,40 @@ function loadRunPart(path) {
   });
 }
 
-function loadRunDetails(index) {
-  if (pendingRunLoads.has(index)) return pendingRunLoads.get(index);
-  const summary = state.runs[index];
+// One download per run package, shared by every caller (a variant also needs its 1.0 NM run).
+const runTextLoads = new Map();
+function loadRunText(summary) {
+  if (runTextLoads.has(summary.data_token)) return runTextLoads.get(summary.data_token);
   const fragments = new Array(summary.data_parts.length).fill(null);
   runPartReceivers.set(summary.data_token, fragments);
   const promise = Promise.allSettled(summary.data_parts.map(loadRunPart)).then(results => {
     const failed = results.find(result => result.status === "rejected");
     if (failed) throw failed.reason;
     if (fragments.some(part => part === null)) throw new Error("Pacote de cenário incompleto");
-    const run = JSON.parse(fragments.join(""));
+    return fragments.join("");
+  }).finally(() => {
+    runPartReceivers.delete(summary.data_token);
+    runTextLoads.delete(summary.data_token);
+  });
+  runTextLoads.set(summary.data_token, promise);
+  return promise;
+}
+
+function loadRunDetails(index) {
+  if (pendingRunLoads.has(index)) return pendingRunLoads.get(index);
+  const summary = state.runs[index];
+  const promise = loadRunText(summary).then(async text => {
+    const run = JSON.parse(text);
     if (run.id !== summary.id || run.metadata?.scenario_key !== summary.metadata?.scenario_key) throw new Error("Identidade do cenário divergente");
+    // LoWC variants (0.6 and 0.3 NM) carry only what changes with the criterion; tracks, routes, maps and the 3D view
+    // are those of the same configuration at 1.0 NM.
+    if (run.inherits_from) {
+      const baseSummary = state.runSummaries.find(item => item.id === run.inherits_from);
+      if (!baseSummary) throw new Error("Cenário de 1,0 NM da variante não encontrado");
+      const base = JSON.parse(await loadRunText(baseSummary));
+      if (base.id !== run.inherits_from) throw new Error("Identidade do cenário divergente");
+      for (const key of run.inherited_fields || []) run[key] = base[key];
+    }
     if (state.runs[index] !== summary || state.activeRunIndex !== index) return;
     state.runs[index] = {...run, data_token: summary.data_token};
     cachedRunIndices.set(index, true);
@@ -44,7 +67,6 @@ function loadRunDetails(index) {
       cachedRunIndices.delete(cached);
     }
   }).finally(() => {
-    runPartReceivers.delete(summary.data_token);
     pendingRunLoads.delete(index);
   });
   pendingRunLoads.set(index, promise);
@@ -133,6 +155,7 @@ function populateScenarioFilters(changedIndex = -1) {
       const label = option === "" && filter.key === "separation_seconds" && candidates.some(i => runDimensions(state.runs[i]).management?.startsWith("micro_"))
         ? "Não informado" : name;
       const enabled = available.has(option);
+      if (option === "" && !enabled) continue;
       const suffix = enabled ? "" : filter.key === "vertiports" && option === "0" ? " · somente na condição nominal" : " · indisponível";
       const item = `<option value="${option}"${enabled ? "" : " disabled"}>${label}${suffix}</option>`;
       groups.set(group, (groups.get(group) || "") + item);
@@ -242,8 +265,13 @@ function lowcCriteria(run) {
   const values = window.__UAM_LOWC_CRITERIA__?.[run?.metadata?.scenario_key];
   if (!values) return "";
   const [c03, c06, c10] = values.map(formatCount);
-  const own = runDimensions(run)?.lowc_distance_nm ?? 1;
-  return `<p><small>LoWC principal no critério de ${formatNumber(own, 1)} NM. A mesma configuração, contada nos três critérios: 0,3 NM: ${c03} · 0,6 NM: ${c06} · 1,0 NM: ${c10} eventos por réplica (média).</small></p>`;
+  const dimensions = runDimensions(run);
+  const own = dimensions?.lowc_distance_nm ?? 1;
+  const management = String(dimensions?.management || "");
+  const note = management.startsWith("micro_")
+    ? " No desconflito, o critério é também a separação usada no planejamento das trajetórias: cada critério é uma simulação própria."
+    : management ? " Sem desconflito de trajetórias, o critério muda só a contagem dos eventos; o tráfego simulado é o mesmo nos três critérios." : "";
+  return `<p><small>LoWC contado no critério de ${formatNumber(own, 1)} NM.${note} Esta simulação contada nos três critérios: 0,3 NM: ${c03} · 0,6 NM: ${c06} · 1,0 NM: ${c10} eventos por réplica (média).</small></p>`;
 }
 
 // Risk ratio: estimated MAC rate of this configuration over that of its reference (the unmanaged configuration of the same

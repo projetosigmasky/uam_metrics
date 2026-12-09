@@ -734,3 +734,6 @@ os encontros entre eVTOL em pistas opostas dos corredores dedicados, a 0,25 NM p
 com P(MAC|NMAC) = 1/423 = 0,0024, calibrada nos NMAC da C0 sem as aproximações no mesmo sentido e os encontros de partida
 e chegada no mesmo terminal. Nominal: C0 da execução `20261125_190101_6efff577` e as execuções `20261203_070007_ab37ea4e` (C1 e C2),
 `20261203_193829_2763fda1` (C3 e C7) e `20261203_104303_0b9b0a76` (C4 e C8), com as versões dos assets no `index.html` dadas pelo hash do conteúdo.
+As configurações sem desconflito de trajetórias (C0, C1, C2, C3 e C7) também foram processadas com LoWC de 0,6 e 0,3 NM
+(seletor “Critérios de separação”), com o mesmo `generate_dashboard.py` e somente `--lowc-horizontal-m` alterado; no
+desconflito (C4 e C8), cada critério é uma simulação própria.
