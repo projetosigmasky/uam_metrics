@@ -178,7 +178,7 @@ function render3DVisualization(data, conflicts) {
   viewer3d.currentTime = data.sim_start_s;
   setText(
     "viewer3d-note",
-    `Plano-base a ${formatNumber(data.ground_plane_msl_ft, 0)} pés (${formatNumber(data.ground_plane_msl_m, 1)} m) MSL · janelas de ${data.sample_seconds} s.`
+    `Superfície de referência a ${formatNumber(data.ground_plane_msl_ft, 0)} pés (${formatNumber(data.ground_plane_msl_m, 0)} m) acima do nível médio do mar. Arraste para girar e use a roda para aproximar.`
   );
   const timeline = document.getElementById("viewer3d-time");
   timeline.min = data.sim_start_s;
@@ -392,7 +392,7 @@ function draw3D() {
   for (const feature of activeConflicts) activeCounts[conflictEventClass(feature)] += 1;
   setText(
     "viewer3d-status",
-    `${activeCount} aeronaves · ${activeCounts.lowc} LoWC fora de NMAC · ${activeCounts.nmac} NMAC · ${activeCounts.mac} MAC ativos · amostra de ${data.sample_seconds} s`
+    `${activeCount} aeronaves · ${activeCounts.lowc} LoWC sem NMAC · ${activeCounts.nmac} NMAC · ${activeCounts.mac} MAC em curso`
   );
 }
 
@@ -484,7 +484,7 @@ function draw3DGround(ctx, project, bounds, altitude, width, altitudeFt) {
   const label = project(bounds.min_lon, bounds.max_lat, altitude);
   ctx.fillStyle = "rgba(199, 215, 231, 0.82)";
   ctx.font = "12px Inter, sans-serif";
-  ctx.fillText(`Plano-base ${Math.round(altitudeFt)} pés MSL`, label.x + 8, label.y - 8);
+  ctx.fillText(`Superfície de referência: ${Math.round(altitudeFt)} pés`, label.x + 8, label.y - 8);
 }
 
 
@@ -496,29 +496,29 @@ function waypointMetric(feature) {
 
 function waypointAltitude(p) {
   return p.vertical_intervals_m?.length
-    ? p.vertical_intervals_m.map(([lo, hi]) => `${formatNumber(lo, 1)}–${formatNumber(hi, 1)} m MSL`).join("; ")
-    : "Altitude desconhecida/inválida: sem contagem 3D";
+    ? p.vertical_intervals_m.map(([lo, hi]) => `${formatNumber(lo, 0)}–${formatNumber(hi, 0)} m`).join("; ")
+    : "indisponível";
 }
 
 
 function waypointTooltip(feature) {
   const p = feature.properties, [lon, lat] = feature.geometry.coordinates, metric = waypointMetric(feature);
   return `${escapeHtml(p.label)} · ${p.network} · ${formatNumber(lat, 6)}, ${formatNumber(lon, 6)}<br>` +
-    `${waypointAltitude(p)}<br>P95: ${metric?.p95_throughput_per_hour == null ? "indisponível" : `${formatNumber(metric.p95_throughput_per_hour, 2)} ops/h`} · ${p.name_position_count} posições deste nome`;
+    `Altitude: ${waypointAltitude(p)}<br>Percentil 95: ${metric?.p95_throughput_per_hour == null ? "indisponível" : `${formatNumber(metric.p95_throughput_per_hour, 2)} operações por hora`}`;
 }
 
 
 function waypointSelectionDetails(p) {
-  if (p.network === "REH") return `Junção REH: ${p.network_degree} arestas distintas, conforme o critério original.<br>`;
+  if (p.network === "REH") return `Junção da REH: ${p.network_degree} trechos se encontram neste ponto.<br>`;
   const ref = p.reh_reference;
   if (!ref) return "Referência REH indisponível.<br>";
   const target = { type: "candidate_node", resource_id: ref.resource_id };
   const referenceLabel = (state.candidateNodes.features || []).some(f => f.properties.resource_id === ref.resource_id)
     ? `<button class="resource-map-link" data-map-target="${escapeHtml(JSON.stringify(target))}">${escapeHtml(ref.label)}</button>`
-    : `${escapeHtml(ref.label)} (fixo de referência fora da seleção de junções REH)`;
-  return `Junção UAM: ${p.network_degree} arestas físicas distintas; ${p.interior_route_ids.length} rotas com uso não terminal.<br>` +
-    `Referência REH: ${referenceLabel}` +
-    ` · ${formatNumber(ref.horizontal_distance_m, 1)} m · ${ref.match_method === "documented_alias" ? "alias documentado" : "nome normalizado equivalente"}. Vínculo de referência, sem fusão de recursos.<br>`;
+    : `${escapeHtml(ref.label)}`;
+  return `Junção dos corredores: ${p.network_degree} trechos se encontram neste ponto, por onde passam ${p.interior_route_ids.length} rotas.<br>` +
+    `Ponto correspondente na REH: ${referenceLabel}` +
+    `, a ${formatNumber(ref.horizontal_distance_m, 0)} m.<br>`;
 }
 
 
@@ -529,15 +529,13 @@ function waypointDetails(feature) {
   const links = positions.map(f => {
     const q = f.properties, [lon, lat] = f.geometry.coordinates;
     const target = { type: "candidate_node", resource_id: q.resource_id };
-    return `<li><button class="resource-map-link" data-map-target="${escapeHtml(JSON.stringify(target))}">${escapeHtml(q.label)} · ${formatNumber(lat, 6)}, ${formatNumber(lon, 6)} · ${waypointAltitude(q)}</button><br><small>${escapeHtml(q.resource_id)}</small></li>`;
+    return `<li><button class="resource-map-link" data-map-target="${escapeHtml(JSON.stringify(target))}">${escapeHtml(q.label)} · ${formatNumber(lat, 6)}, ${formatNumber(lon, 6)} · ${waypointAltitude(q)}</button></li>`;
   }).join("");
-  return `<strong>${waypointTooltip(feature)}</strong><br>ID: ${escapeHtml(p.resource_id)}<br>` +
-    `Nomes originais: ${escapeHtml(p.original_names.join(", "))} · normalizado: ${escapeHtml(p.normalized_name)}<br>` +
+  return `<strong>${waypointTooltip(feature)}</strong><br>` +
     waypointSelectionDetails(p) +
-    `THR médio: ${metric?.mean_throughput_per_hour == null ? "indisponível" : formatNumber(metric.mean_throughput_per_hour, 2) + " ops/h"}<br>` +
-    `Fonte: ${escapeHtml(p.source?.file || "indisponível")}<br><small>SHA256: ${escapeHtml(p.source?.sha256 || "—")}</small><br>` +
+    `Média de operações por hora: ${metric?.mean_throughput_per_hour == null ? "indisponível" : formatNumber(metric.mean_throughput_per_hour, 2)}<br>` +
     `Rotas/trechos: ${escapeHtml([...p.uam_route_labels, ...p.reh_labels].join(", "))}<br>` +
-    `${p.name_position_count} posições elegíveis de ${p.name_all_position_count || p.name_position_count} posições nomeadas indexadas por rede. Coordenadas, níveis e dimensões permanecem separados; nenhuma soma de P95. Marcadores não são deslocados. Posições no mesmo local 2D também estão abaixo.<ul>${links}</ul>`;
+    `Posições com este nome (sentidos de circulação e altitudes distintos):<ul>${links}</ul>`;
 }
 
 
@@ -635,9 +633,8 @@ function renderMapLayers(tracks, plannedRoutes, officialReh, conflicts, heatmap,
       layer.bindTooltip(`${escapeHtml(p.label || "Corredor UAM")} · projeção 2D`, { sticky: true });
       layer.bindPopup(
         `<strong>${escapeHtml(p.label || "Corredor UAM")}</strong><br>` +
-        `Projeção horizontal do corredor 3D<br>` +
-        `Área consolidada de ${formatNumber(p.source_route_count || 0)} rotas; a projeção não implica conexão entre altitudes.<br>` +
-        `Altitude do eixo ${formatNumber(p.altitude_min_m, 0)}–${formatNumber(p.altitude_max_m, 0)} m MSL`
+        `Projeção horizontal do corredor, que reúne ${formatNumber(p.source_route_count || 0)} rotas em altitudes diferentes.<br>` +
+        `Altitude do eixo: ${formatNumber(p.altitude_min_m, 0)}–${formatNumber(p.altitude_max_m, 0)} m acima do nível médio do mar`
       );
     },
   });
@@ -703,15 +700,14 @@ function renderMapLayers(tracks, plannedRoutes, officialReh, conflicts, heatmap,
       }),
     onEachFeature: (feature, layer) => {
       const p = feature.properties || {};
-      layer.bindTooltip(`${escapeHtml(p.label || "Cruzamento UAM × REH")} · ${formatNumber(p.altitude_m, 0)} m MSL`, {
+      layer.bindTooltip(`${escapeHtml(p.label || "Cruzamento entre corredor e REH")} · ${formatNumber(p.altitude_m, 0)} m`, {
         sticky: true,
       });
       layer.bindPopup(
-        `<strong>${escapeHtml(p.label || "Cruzamento UAM × REH")}</strong><br>` +
+        `<strong>${escapeHtml(p.label || "Cruzamento entre corredor e REH")}</strong><br>` +
           `Corredor UAM: ${escapeHtml((p.uam_route_labels || []).join(", "))}<br>` +
           `REH: ${escapeHtml((p.reh_labels || []).join(", "))}<br>` +
-          `Altitude de interseção: ${formatNumber(p.altitude_m, 1)} m MSL<br>` +
-          `Diagnóstico geométrico separado; não é recurso de capacidade neste modo.`
+          `Altitude do cruzamento: ${formatNumber(p.altitude_m, 0)} m acima do nível médio do mar`
       );
     },
   });
@@ -987,7 +983,7 @@ function renderMaps(run) {
     button.setAttribute("aria-pressed", String(active));
   });
   const replica = run.metadata?.replica;
-  setText("map-replica-note", `Os eventos e a reprodução 3D usam uma réplica ilustrativa${replica == null ? "" : ` (r${String(replica).padStart(3, "0")})`}.`);
+  setText("map-replica-note", `Os eventos e a reprodução 3D usam uma réplica ilustrativa${replica == null ? "" : ` (réplica ${replica})`}.`);
   for (const view of indicatorViews.values()) {
     if (view.heat) view.map.removeLayer(view.heat);
     view.heat = null;
@@ -1054,7 +1050,7 @@ function bindCapacityResources(view, resources) {
   };
   view.selectedResource = null;
   for (const resource of resources) resource.layer.on("click", () => select(resource, false));
-  const groups = [["Waypoint", "Waypoints por capacidade de referência (P95)"], ["Quadrícula", "Quadrículas por pico de voos"]];
+  const groups = [["Waypoint", "Waypoints pelo percentil 95 de operações por hora"], ["Quadrícula", "Quadrículas por pico de voos"]];
   ranking.replaceChildren();
   for (const [type, title] of groups) {
     const top = resources.filter(resource => resource.type === type)
@@ -1138,10 +1134,10 @@ function drawCirceaGrid(view, run, layers, legend, messages) {
     return resources;
   }
   const replica = run.metadata?.replica;
-  const source = full ? `${full.replicas} réplicas · uma observação por segundo com registro` :
-    data ? `Réplica ilustrativa ${replica ?? ""} · amostragem de ${data.step} s` : "";
-  messages.push("18 quadrículas do simulador. Os limites internos aproximam o desenho da CIRCEA 100-116. Todas as altitudes simuladas.");
-  if (data) messages.push(`${source}. Cada cor mostra a fração dos instantes com registros em que a ocupação simultânea da célula alcançou ou excedeu o limite nominal.`);
+  const source = full ? `${full.replicas} réplicas, com registros a cada segundo` :
+    data ? `Réplica ilustrativa${replica == null ? "" : ` (réplica ${replica})`}` : "";
+  messages.push("18 quadrículas da Área de Controle Helicóptero. Os limites internos aproximam o desenho da CIRCEA 100-116, que não publica as suas coordenadas; todas as altitudes são consideradas.");
+  if (data) messages.push(`${source}. Cada cor mostra a fração dos instantes com registros em que o número de aeronaves na quadrícula alcançou ou excedeu o limite de referência.`);
   else messages.push("Ocupação indisponível para este cenário.");
   for (const feature of model.grid.features) {
     const {resource_id: label, capacity} = feature.properties;
@@ -1152,10 +1148,10 @@ function drawCirceaGrid(view, run, layers, legend, messages) {
       color: "#334155", weight: 1.5, fillColor, fillOpacity: .72
     }).addTo(view.data);
     layer.bindTooltip(`${escapeHtml(label)} · ${escapeHtml(displayValue(pct, "%"))} dos instantes no limite ou acima<br>Limite: ${capacity} aeronave(s)`);
-    resources.push({type: "Quadrícula do simulador", label, layer, center: layer.getBounds().getCenter(),
-      metrics: [["Tempo observado no limite ou acima", pct, "%"], ["Limite de referência do simulador", capacity, "aeronave(s)"],
-        ["Ocupação máxima observada", cell?.peak, "aeronave(s)"], ["Instantes no limite ou acima", cell?.at_limit, "amostras"],
-        ["Total de instantes observados", data?.observations, "amostras"]]});
+    resources.push({type: "Quadrícula", label, layer, center: layer.getBounds().getCenter(),
+      metrics: [["Tempo observado no limite ou acima", pct, "%"], ["Limite de referência", capacity, "aeronave(s)"],
+        ["Ocupação máxima observada", cell?.peak, "aeronave(s)"], ["Instantes no limite ou acima", cell?.at_limit, "instantes"],
+        ["Total de instantes observados", data?.observations, "instantes"]]});
   }
   if (data?.observations > 0) ["0%", ">0 a 5%", ">5 a 20%", "Acima de 20%"].forEach((label, i) => legend.push([indicatorColors[i], `${label} dos instantes no limite ou acima`]));
   else legend.push([unavailableColor, "Sem observações"]);
@@ -1247,13 +1243,13 @@ function renderIndicatorMap(refresh = false) {
       });
       view.tracks = draw(layers.mean_tracks, {filter: selected, style: view.trackStyle,
         onEachFeature: ({properties: p}, layer) => layer.bindTooltip(
-          `${escapeHtml(p.route_id)} · ${formatNumber(p.flights)} voos<br>Excesso horizontal: ${percent(p.horizontal_excess_pct)}<br>Excesso sobre o plano: ${percent(p.conformity_excess_pct)}`)});
+          `${formatNumber(p.flights)} voos nesta rota<br>Distância excedente em relação à linha reta: ${percent(p.horizontal_excess_pct)}<br>Distância excedente em relação ao plano: ${percent(p.conformity_excess_pct)}`)});
       const count = view.tracks.getLayers().length;
       messages.push(`${count} de ${layers.mean_tracks.features.length} trajetórias médias nas faixas selecionadas.`);
       ["Até 5%", ">5 a 15%", ">15 a 30%", "Acima de 30%"].forEach((label, i) => {
         if (document.getElementById(`efficiency-band-${i}`).checked) legend.push([indicatorColors[i], label]);
       });
-    } else messages.push(layers.mean_tracks ? "Nenhum voo com cobertura suficiente para comparar plano e execução." : "Trajetórias médias disponíveis após reprocessar os STATELOGs.");
+    } else messages.push(layers.mean_tracks ? "Nenhum voo com cobertura suficiente para comparar plano e execução." : "Trajetórias médias indisponíveis para esta configuração.");
   }
   const circea = id === "capacity" && document.getElementById("capacity-map-circea").checked;
   if (id === "capacity") {
@@ -1332,7 +1328,7 @@ function renderIndicatorMap(refresh = false) {
         if (visible.some(f => Number.isFinite(f.properties[metric]))) scale(["Até 30 s", ">30 a 60 s", ">60 a 120 s", "Acima de 120 s"]);
         if (visible.some(feature => feature.properties[metric] == null)) legend.push([unavailableColor, "Menos de dois voos"]);
       } else legend.push([unavailableColor, "Par OD"]);
-    } else messages.push(layers.od_pairs ? "Sem pares OD observados com cobertura suficiente." : "Pares OD disponíveis após reprocessar os STATELOGs.");
+    } else messages.push(layers.od_pairs ? "Sem pares OD observados com cobertura suficiente." : "Pares OD indisponíveis para esta configuração.");
   }
 
   setText(`indicator-status-${id}`, messages.join(" "));

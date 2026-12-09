@@ -65,6 +65,15 @@ function runDimensions(run) {
   return run.metadata?.scenario_dimensions || window.__UAM_SCENARIO_CATALOG__?.scenarios?.find(row => row.scenario === run.metadata?.scenario_key) || null;
 }
 
+// Scenario of the report (C0 to C10): the family of the internal code; under a perturbation, C3, C4, C7 and C8 are C5, C6,
+// C9 and C10. The variations (demand stage, separation criterion) are described in the scenario card.
+function reportScenario(run) {
+  const family = String(run?.metadata?.scenario_key || "").split(".")[0];
+  if (!family) return run?.name || "";
+  const disturbed = run?.metadata?.disturbed || runDimensions(run)?.condition === "disturbed";
+  return disturbed ? ({C3: "C5", C4: "C6", C7: "C9", C8: "C10"}[family] || family) : family;
+}
+
 function filterValue(dimensions, key) {
   return String(dimensions?.[key] ?? "");
 }
@@ -139,7 +148,7 @@ function populateScenarioFilters(changedIndex = -1) {
     document.getElementById("run-select").value = String(state.activeRunIndex);
   }
   const run = state.runs[state.activeRunIndex];
-  setText("scenario-selection", run ? `Cenário ${run.metadata?.scenario_key || run.name} · ${run.replica_count || run.density?.replica_count || 1} réplicas disponíveis` : "Nenhum resultado disponível");
+  setText("scenario-selection", run ? `Cenário ${reportScenario(run)} · ${run.replica_count || run.density?.replica_count || 1} réplicas disponíveis` : "Nenhum resultado disponível");
 }
 
 function formatNumber(value, digits = 0) {
@@ -227,6 +236,14 @@ function displayValue(value, unit) {
     ? value.toExponential(2).replace(".", ",") : formatNumber(value, 2);
   return `${number} ${unit}`.trim();
 }
+// LoWC of the selected configuration counted at the three horizontal criteria (assets/lowc_criterios.js, as in Appendix B.3).
+function lowcCriteria(run) {
+  const values = window.__UAM_LOWC_CRITERIA__?.[run?.metadata?.scenario_key];
+  if (!values) return "";
+  const [c03, c06, c10] = values.map(formatCount);
+  return `<p><small>LoWC desta configuração nos três critérios de separação: 0,3 NM: ${c03} · 0,6 NM: ${c06} · 1,0 NM: ${c10} eventos por réplica (média).</small></p>`;
+}
+
 function eventCount(value, replicas) {
   return displayValue(value, replicas > 1 ? "eventos por réplica (média)" : "eventos");
 }
@@ -256,6 +273,7 @@ function renderMetrics(dashboard) {
         const value = numericValue(dashboard, path);
         return `<p>${escapeHtml(unit === "eventos" ? eventCount(value, run.replica_count) : displayValue(value, unit))}</p>`;
       }).join("");
+      if (metric.id === "loss_of_separation") values += lowcCriteria(run);
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
         const rate = numericValue(dashboard, "safety.expected_mac_per_100k_flight_hours");
@@ -300,7 +318,7 @@ function evtolAirportNote(data) {
   const day = source.peak_day_local ? `dia de pico de ${source.peak_day_local.split("-").reverse().join("/")} (SBSP)` : "dia de pico";
   const limits = t.lowc_horizontal_m == null ? "" : ` LoWC: H < ${formatNumber(t.lowc_horizontal_m)} m e V < ${formatNumber(t.lowc_vertical_m, 2)} m; NMAC: H < ${formatNumber(t.nmac_horizontal_m)} m e V < ${formatNumber(t.nmac_vertical_m)} m.`;
   const replicas = data?.available ? ` Média de ${data.replica_count || 1} réplicas.` : "";
-  return `Análise separada: somente eVTOLs contra o tráfego FR24 de SBSP, SBGR e SBKP do ${day}, como fundo fixo interpolado a 1 s; helicópteros ficam na análise acima. Taxas por operação e hora de voo de eVTOL.${limits}${replicas}`;
+  return `Análise separada: somente os eVTOL, em relação ao tráfego dos aeroportos de Congonhas (SBSP), Guarulhos (SBGR) e Viracopos (SBKP) registrado pelo FlightRadar24 (FR24) em ${day}; os helicópteros ficam na análise acima. Taxas por operação e hora de voo de eVTOL.${limits}${replicas}`;
 }
 function renderEvtolAirport(dashboard) {
   const container = document.getElementById("evtol-airport-safety");
@@ -327,7 +345,7 @@ function boxplotSvg(values, label) {
   const padding = (max - min) * .1 || Math.abs(min) * .1 || 1;
   const y = value => 174 - 156 * (value - min + padding) / (max - min + 2 * padding);
   const number = value => displayValue(value, "");
-  const summary = `Mediana ${number(median)} · Q1 ${number(q1)} · Q3 ${number(q3)} · média ${number(average)} · mínimo ${number(min)} · máximo ${number(max)}`;
+  const summary = `Mediana ${number(median)} · 1º quartil ${number(q1)} · 3º quartil ${number(q3)} · média ${number(average)} · mínimo ${number(min)} · máximo ${number(max)}`;
   const ticks = [...new Set([min, median, max])];
   return `<figure class="replica-boxplot">
     <svg viewBox="0 0 320 192" role="img" aria-label="${escapeHtml(label)}. ${summary}">
@@ -338,7 +356,7 @@ function boxplotSvg(values, label) {
       <path class="boxplot-mean" d="M124 ${y(average)} H196"/>
       ${rows.filter(value => value < lower || value > upper).map(value => `<circle class="boxplot-outlier" cx="160" cy="${y(value)}" r="3"><title>${number(value)}</title></circle>`).join("")}
     </svg>
-    <figcaption>${summary}<br>${rows.length} de ${values.length} réplicas válidas. Caixa de Q1 a Q3, média tracejada e bigodes até 1,5 × IQR.</figcaption>
+    <figcaption>${summary}<br>${rows.length} de ${values.length} réplicas válidas. Caixa do 1º ao 3º quartil, média em linha tracejada e hastes até 1,5 vez o intervalo interquartil.</figcaption>
   </figure>`;
 }
 
@@ -427,9 +445,9 @@ function renderOverview(run) {
   const total = flights == null ? null : Math.round(flights * replicas);
   setText("overview-flight-total", total == null ? "Indisponível" : formatNumber(total));
   setText("overview-flight-detail", replicas > 1
-    ? `${formatNumber(replicas)} réplicas${flights == null ? "" : ` · média de ${formatNumber(flights, 2)} voos por réplica`}`
+    ? `${formatNumber(replicas)} réplicas${flights == null ? "" : ` · média de ${formatCount(flights)} voos por réplica`}`
     : "1 réplica");
-  setText("overview-scenario", `Cenário ${run.metadata?.scenario_key || run.name}`);
+  setText("overview-scenario", `Cenário ${reportScenario(run)}`);
 
   const dimensions = runDimensions(run);
   const labels = ["Gestão do espaço aéreo", "Gestão do tráfego", "Condição operacional", "Demanda", "Critérios de separação"];
@@ -460,7 +478,7 @@ function renderSelectedRun() {
     render3DVisualization(null, null);
     status.hidden = false;
     retry.hidden = true;
-    status.textContent = `Carregando cenário ${run.metadata?.scenario_key || run.name}…`;
+    status.textContent = `Carregando cenário ${reportScenario(run)}…`;
     loadRunDetails(index).then(() => { if (state.activeRunIndex === index) renderSelectedRun(); }).catch(error => {
       console.error(error);
       if (state.activeRunIndex !== index) return;
@@ -478,7 +496,7 @@ function renderSelectedRun() {
   renderEvtolAirport(run.dashboard);
   renderCharts(run.dashboard);
   for (const panel of cardPanels) applyKpiSelection(panel, document.getElementById(`select-kpi-${panel}`).value);
-  setText("replica-universe", `Cenário ${run.metadata?.scenario_key || run.name} · Média de ${run.replica_count || 1} réplicas. Indicadores sem cálculo ou dados disponíveis são identificados como indisponíveis.`);
+  setText("replica-universe", `Cenário ${reportScenario(run)} · Média de ${run.replica_count || 1} réplicas. Indicadores sem cálculo ou dados disponíveis são identificados como indisponíveis.`);
 }
 document.addEventListener("DOMContentLoaded", () => {
   initMaps();
