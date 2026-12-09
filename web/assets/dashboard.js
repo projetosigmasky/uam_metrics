@@ -208,12 +208,23 @@ function numericValue(dashboard, path) {
   if (path.includes("flight_hour") && path !== "safety.tls_target_per_flight_hour" && !(dashboard.efficiency?.total_flight_hours > 0)) return null;
   return valueAt(dashboard, path);
 }
+// Event and flight counts are shown as whole numbers (mean per replica rounded to the nearest integer); a nonzero mean
+// below 0.5 is shown as "< 1" so that it is not read as zero.
+function formatCount(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  const number = Number(value);
+  return number > 0 && number < .5 ? "< 1" : formatNumber(Math.round(number), 0);
+}
+
 function displayValue(value, unit) {
   if (value == null) return "Indisponível";
-  const count = unit === "eventos";
+  if (unit === "eventos" || unit === "eventos por réplica (média)") {
+    const text = formatCount(value);
+    return `${text} ${text === "1" || text === "< 1" ? unit.replace(/^eventos/, "evento") : unit}`;
+  }
   // Preserve the scale of very small nonzero estimates and rates.
-  const number = !count && value !== 0 && Math.abs(value) < .01
-    ? value.toExponential(2).replace(".", ",") : formatNumber(value, count ? 0 : 2);
+  const number = value !== 0 && Math.abs(value) < .01
+    ? value.toExponential(2).replace(".", ",") : formatNumber(value, 2);
   return `${number} ${unit}`.trim();
 }
 function eventCount(value, replicas) {
@@ -273,14 +284,14 @@ function evtolAirportCards(data) {
   }
   const airports = data.events_by_airport || {};
   const perAirport = ["SBSP", "SBGR", "SBKP"].map(code =>
-    `${code}: ${formatNumber(airports[code]?.lowc_events ?? 0, 2)} LoWC · ${formatNumber(airports[code]?.nmac_events ?? 0, 2)} NMAC`);
+    `${code}: ${formatCount(airports[code]?.lowc_events ?? 0)} LoWC · ${formatCount(airports[code]?.nmac_events ?? 0)} NMAC`);
   return [
     ["Perda de separação (LoWC)", [eventCount(data.lowc_events, data.replica_count), displayValue(data.lowc_per_flight_hour, "eventos/h de voo eVTOL")]],
     ["NMAC", [eventCount(data.nmac_events, data.replica_count), displayValue(data.nmac_per_flight_hour, "eventos/h de voo eVTOL")]],
     ["Eventos por aeroporto", perAirport],
     ["MAC estimada", [displayValue(data.expected_mac_per_100k_flight_hours, "MAC/100.000 h de voo eVTOL")]],
     ["Menor separação horizontal no mesmo nível", [displayValue(data.min_horizontal_m_co_altitude, "m")]],
-    ["Voos com LoWC", [`${formatNumber(data.evtol_flights_with_lowc, 2)} eVTOL · ${formatNumber(data.airport_flights_with_lowc, 2)} aeronaves FR24`]],
+    ["Voos com LoWC", [`${formatCount(data.evtol_flights_with_lowc)} eVTOL · ${formatCount(data.airport_flights_with_lowc)} aeronaves FR24`]],
   ];
 }
 function evtolAirportNote(data) {
