@@ -313,9 +313,19 @@ function lowcCriteria(run) {
 // architecture and stage, or C1 for C2), in the same operating condition.
 function riskRatioCard(row, reference) {
   const rows = state.comparison?.days?.flatMap(day => day.rows || []) || [];
+  if (!reference && row?.scenario_key === "C0")
+    return "<p>Não se aplica</p><small>C0, somente com helicópteros, é o cenário de referência da inserção dos eVTOL.</small>";
   if (!reference) return "<p>Indisponível</p><small>Referência não informada.</small>";
-  if (String(row?.variant_key || "").toLowerCase() === String(reference).toLowerCase())
-    return "<p>Não se aplica</p><small>Esta configuração é a referência das comparações de risco.</small>";
+  if (String(row?.variant_key || "").toLowerCase() === String(reference).toLowerCase()) {
+    // C1 is the reference of the other configurations; its own ratio is to C0 at the same LoWC criterion (nominal site).
+    const criterion = row?.scenario_dimensions?.lowc_distance_nm;
+    const c0 = rows.find(item => item.scenario_key === "C0" && item.scenario_dimensions?.lowc_distance_nm === criterion);
+    const base = c0?.expected_mac_per_100k_flight_hours, value = row?.expected_mac_per_100k_flight_hours;
+    const toC0 = base > 0 && value != null
+      ? `<p>${escapeHtml(displayValue(value / base, ""))} em relação a C0</p><small>Razão entre a taxa estimada de MAC desta configuração e a de C0 (somente helicópteros), no mesmo critério de LoWC. Esta configuração é a referência das demais comparações de risco.</small>`
+      : "";
+    return toC0 || "<p>Não se aplica</p><small>Esta configuração é a referência das comparações de risco.</small>";
+  }
   const ref = rows.find(item => String(item.variant_key || "").toLowerCase() === String(reference).toLowerCase());
   const dims = ref?.scenario_dimensions || {};
   const family = String(ref?.scenario_key || reference).toUpperCase().split(".")[0];
