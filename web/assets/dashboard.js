@@ -53,10 +53,10 @@ function loadRunDetails(index) {
 
 const scenarioFilters = [
   {id: "corridor-select", key: "airspace", options: [["shared_reh", "Compartilhamento de REH"], ["dedicated_uam", "Corredores UAM dedicados"]]},
-  {id: "management-select", key: "management", options: [["none", "Sem gestão estratégica"], ["dcb_milp_waypoint", "DCB por waypoint", "Balanceamento demanda-capacidade (DCB)"], ["dcb_milp_grid", "DCB por quadrícula", "Balanceamento demanda-capacidade (DCB)"], ["micro_moolchandani", "Desconflito de trajetórias"]]},
+  {id: "management-select", key: "management", options: [["none", "Sem gestão estratégica"], ["dcb_milp_waypoint", "DCB por waypoint", "Balanceamento demanda-capacidade (DCB)"], ["dcb_milp_grid", "DCB por quadrícula", "Balanceamento demanda-capacidade (DCB)"], ["micro_moolchandani", "Desconflito de trajetórias", ""]]},
   {id: "condition-select", key: "condition", options: [["nominal", "Nominal"], ["disturbed", "Fora da condição nominal"]]},
   {id: "vertiports-select", key: "vertiports", options: [["0", "C0 · somente helicópteros"], ["6", "Estágio inicial (6 vertiportos)"], ["12", "Estágio intermediário (12 vertiportos)"], ["", "Não informado"]]},
-  {id: "separation-select", key: "separation_seconds", options: [["", "Não se aplica"], ["11", "0,3 NM"], ["23", "0,6 NM"], ["38", "1,0 NM"]]},
+  {id: "separation-select", key: "separation_seconds", options: [["", "Não se aplica"], ["38", "1,0 NM"], ["23", "0,6 NM"], ["11", "0,3 NM"]]},
 ];
 
 // Off-nominal runs keep the scenario code and carry the disturbance in their dimensions.
