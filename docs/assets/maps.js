@@ -352,7 +352,8 @@ function draw3D() {
   const markers = [];
   let activeCount = 0;
   for (const track of data.tracks) {
-    const color = track.vehicle_type === "evtol" ? "#22d3ee" : track.vehicle_type === "helicoptero" ? "#a3e635" : "#a78bfa";
+    const vehicle = String(track.vehicle_type || "").toLowerCase();
+    const color = vehicle === "evtol" ? "#22d3ee" : vehicle === "helicoptero" ? "#a3e635" : "#a78bfa";
     draw3DLine(ctx, track.points, project, color, 0.11, 0, track.points.length - 1);
     const index = pointAtOrBefore(track.points, viewer3d.currentTime);
     if (index < 0 || viewer3d.currentTime - track.points[index][0] > data.sample_seconds) continue;
@@ -366,7 +367,7 @@ function draw3D() {
       ...position,
       color,
       label: track.id,
-      vehicleType: track.vehicle_type,
+      vehicleType: vehicle,
       angle: Math.atan2(position.y - previousPosition.y, position.x - previousPosition.x),
     });
   }
