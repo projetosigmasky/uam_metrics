@@ -248,12 +248,30 @@ function delayCard(metric, dashboard) {
   const status = delayStatus[metric.id].split(".").reduce((object, part) => object?.[part], dashboard);
   if (!status) return "";
   if (status.available === false) return `<p>Não se aplica</p><small>${escapeHtml(status.reason || "")}</small>`;
+  const ratio = metric.id === "delay_dispersion" || metric.id === "delay_cv";
   const lines = kpiSeries[metric.id].map(([path, unit, scale = 1]) => {
     const raw = numericValue(dashboard, path);
-    return raw == null ? "" : `<p>${escapeHtml(displayValue(raw * scale, unit))}</p>`;
+    if (raw == null) return "";
+    // DD and CV_delay are ratios of delays in minutes: dimensionless; also read as a share of the mean delay.
+    const groups = ["aerodromo", "heliponto", "vertiporto"].filter(key => status.group_mean_delay_min?.[key] != null)
+      .map(key => ({aerodromo: "aeródromo", heliponto: "heliponto", vertiporto: "vertiporto"})[key]);
+    const label = path.endsWith(".origin") && groups.length
+      ? `entre voos com origem em ${groups.slice(0, -1).join(", ")}${groups.length > 1 ? " e " : ""}${groups.at(-1)}` : unit;
+    return ratio ? `<p>${escapeHtml(`${formatNumber(raw, 2)} ${label} (${formatNumber(100 * raw, 0)}% do atraso médio)`)}</p>`
+      : `<p>${escapeHtml(displayValue(raw * scale, unit))}</p>`;
   }).join("");
   const extra = (status.lines || []).map(line => `<p>${escapeHtml(line)}</p>`).join("");
-  return lines + extra + (status.note ? `<p><small>${escapeHtml(status.note)}</small></p>` : "");
+  const corridors = String(status.note || "").includes("Nos corredores dedicados")
+    ? " Nos corredores dedicados, só os eVTOL são geridos: não há comparação entre tipos de aeronave." : "";
+  const origins = " Os grupos são os tipos de aeronave (helicópteros e eVTOL) e os tipos de local de partida: aeródromo (como Campo de Marte, Congonhas e Guarulhos), heliponto (helipontos da RMSP) ou vertiporto (vertiportos dos eVTOL).";
+  const note = metric.id === "delay_dispersion"
+    ? "Indicador adimensional (Produto III, Eq. 3.22): diferença entre o maior e o menor atraso médio dos grupos, dividida pelo atraso médio de todos os voos geridos. Zero indica grupos com o mesmo atraso; 0,38, por exemplo, indica que essa diferença equivale a 38% do atraso médio. Calculada em cada réplica; média das 50 réplicas." + origins + corridors
+    : metric.id === "delay_cv"
+    ? "Indicador adimensional (Produto III, Eq. 3.23): desvio-padrão dos atrasos médios dos grupos em torno do atraso médio de todos os voos geridos, dividido por esse atraso médio. Zero indica grupos com o mesmo atraso; quanto maior, mais desigual a distribuição. Calculado em cada réplica; média das 50 réplicas." + origins + corridors
+    : metric.id === "group_mean_delay"
+    ? `${status.note || ""} Origem: aeródromo (como Campo de Marte, Congonhas e Guarulhos), heliponto (helipontos da RMSP) ou vertiporto (vertiportos dos eVTOL).`
+    : status.note;
+  return lines + extra + (note ? `<p><small>${escapeHtml(note)}</small></p>` : "");
 }
 const resourceSeries = {
   throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)"
