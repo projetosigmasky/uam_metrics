@@ -729,7 +729,7 @@ próprios (juntos passariam do limite de 1 GB do GitHub Pages deste site): [atra
 [bloqueio de espaço aéreo](https://projetosigmasky.github.io/uam_metrics_blockage/).
 O menu “Rodada” no topo da página liga os quatro sites e destaca o que está aberto.
 Cada site foi gerado como em `generate_reports.py`: `generate_dashboard.py` (com `--lowc-exclusions`: no critério de 0,3 NM,
-os encontros entre eVTOL em pistas opostas dos corredores dedicados, a 0,25 NM por projeto, não contam como LoWC) e, em seguida,
+os encontros entre eVTOL em trilhas opostas dos corredores dedicados, a 0,25 NM por projeto, não contam como LoWC) e, em seguida,
 `critical_waypoints.py` (ranking dos waypoints pelo P95 de operações por hora, 50 réplicas por configuração),
 com P(MAC|NMAC) = 1/423 = 0,0024, calibrada nos NMAC da C0 sem as aproximações no mesmo sentido e os encontros de partida
 e chegada no mesmo terminal. Nominal: C0 da execução `20261125_190101_6efff577` e as execuções `20261203_070007_ab37ea4e` (C1 e C2),

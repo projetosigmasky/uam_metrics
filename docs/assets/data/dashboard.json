@@ -167118,7 +167118,7 @@
       "status": "implementada",
       "availability": "implementada",
       "data_required": "STATELOG 4D e mínimos do cenário",
-      "implemented": "Detecta H e V estritamente abaixo dos limites; agrupa amostras do mesmo par com lacuna até 1,5×cadência. Conta LoWC, incluindo NMAC, e calcula taxas por hora e por 100 operações. No critério de 0,3 NM, não conta os encontros entre eVTOL em pistas opostas dos corredores dedicados (0,25 NM entre pistas), exceto os NMAC.",
+      "implemented": "Detecta H e V estritamente abaixo dos limites; agrupa amostras do mesmo par com lacuna até 1,5×cadência. Conta LoWC, incluindo NMAC, e calcula taxas por hora e por 100 operações. No critério de 0,3 NM, não conta os encontros entre eVTOL em trilhas opostas dos corredores dedicados (0,25 NM entre trilhas), exceto os NMAC.",
       "improvements_needed": "Validar mínimos por cenário e cobertura temporal; taxas do cenário são médias das taxas por réplica, não razão de totais."
     },
     {
