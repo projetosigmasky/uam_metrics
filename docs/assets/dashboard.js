@@ -1,3 +1,4 @@
+// ajustes-reuniao-1112
 const state = {runs: [], runSummaries: [], comparison: null, activeRunIndex: 0, activeDayKey: null, activeKpa: "maps"};
 const pendingRunLoads = new Map();
 const runPartReceivers = new Map();
@@ -196,6 +197,51 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+// Meeting of 11/12/2026: only the value and its unit in bold, the description in normal type below, and no references to
+// Product III (page, equation or version) in the interface.
+function noRefs(text) {
+  return String(text || "").replace(/\s*\((?:Produto (?:III|3)|Eq\.)[^)]*\)/g, "").replace(/ do Produto III/g, "").trim();
+}
+function splitUnit(unit) {
+  const text = String(unit || "").trim();
+  if (text.startsWith("%")) return ["%", text.slice(1).trim()];
+  if (text.startsWith("eventos estimados")) return ["", text];
+  const match = text.match(/^(MAC\/100\.000 h de voo|eventos\/h de voo|eventos|evento|operações\/h|aeronave\(s\)|aeronaves?|min|NM|s|m|voos)(?::)?(?=\s|$)/);
+  return match ? [match[1], text.slice(match[0].length).trim()] : ["", text];
+}
+function valueHtml(value, unit) {
+  if (value == null) return '<p class="kv"><strong>Indisponível</strong></p>';
+  const [token, description] = splitUnit(unit);
+  return `<p class="kv"><strong>${escapeHtml(displayValue(value, token))}</strong>${description ? `<span>${escapeHtml(description)}</span>` : ""}</p>`;
+}
+function statusHtml(text) {
+  return `<p class="kv"><strong>${escapeHtml(text)}</strong></p>`;
+}
+// Equity: mean ground delay of the managed flights by group, as bars (instead of the OD map).
+function renderEquityBars(dashboard) {
+  const node = document.getElementById("equity-bars");
+  if (!node) return;
+  const equity = dashboard?.equity;
+  if (!equity || equity.available === false) {
+    node.innerHTML = `<p class="equity-empty">${escapeHtml(noRefs(equity?.reason || "Sem atrasos de voos geridos nesta configuração."))}</p>`;
+    return;
+  }
+  const means = equity.group_mean_delay_min || {};
+  const groups = [["Por tipo de aeronave", [["helicoptero", "Helicópteros"], ["eVTOL", "eVTOL"]]],
+    ["Por tipo de origem", [["aerodromo", "Aeródromo"], ["heliponto", "Heliponto"], ["vertiporto", "Vertiporto"]]]];
+  const max = Math.max(...Object.values(means).filter(Number.isFinite), 0) || 1;
+  node.innerHTML = groups.map(([title, rows]) => {
+    const items = rows.map(([key, label]) => {
+      const value = means[key];
+      const bar = Number.isFinite(value)
+        ? `<span class="equity-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%"></span><b>${escapeHtml(formatNumber(value, 1))} min</b>`
+        : '<em>sem voos geridos</em>';
+      return `<div class="equity-row"><span class="equity-label">${escapeHtml(label)}</span><span class="equity-track">${bar}</span></div>`;
+    }).join("");
+    return `<div class="equity-group"><h4>${escapeHtml(title)}</h4>${items}</div>`;
+  }).join("");
+}
+
 const kpaNames = {safety: "Segurança", efficiency: "Eficiência", capacity: "Capacidade", predictability: "Previsibilidade", equity: "Equidade"};
 const cardPanels = Object.keys(kpaNames);
 // Only explicitly listed Product III KPIs may cross the presentation boundary.
@@ -223,7 +269,7 @@ const kpiSeries = {
     ["efficiency.trajectory_conformity.mean_additional_distance_m", "m de diferença média em relação ao plano"]],
   throughput: [], practical_capacity: [],
   utilization: [["capacity.waypoint_utilization.mean", "utilização média dos waypoints"], ["capacity.waypoint_utilization.p95", "utilização no percentil 95"],
-    ["capacity.waypoint_utilization.over_pct", "% das janelas de 5 min com utilização acima de 1"]],
+    ["capacity.waypoint_utilization.over_pct", "% das janelas de 5 min com 3 ou mais passagens (acima da capacidade)"]],
   flight_time_variability: [["predictability.flight_time_variability.median_sd_s", "s: mediana do desvio-padrão por par OD"],
     ["predictability.flight_time_variability.p90_sd_s", "s: percentil 90 do desvio-padrão por par OD"],
     ["predictability.flight_time_variability.share_over_60_pct", "% dos pares com desvio-padrão acima de 60 s"]],
@@ -247,7 +293,7 @@ const delayStatus = {ground_delay: "efficiency.ground_delay", airborne_delay: "e
 function delayCard(metric, dashboard) {
   const status = delayStatus[metric.id].split(".").reduce((object, part) => object?.[part], dashboard);
   if (!status) return "";
-  if (status.available === false) return `<p>Não se aplica</p><small>${escapeHtml(status.reason || "")}</small>`;
+  if (status.available === false) return `${statusHtml("Não se aplica")}<small>${escapeHtml(noRefs(status.reason))}</small>`;
   const ratio = metric.id === "delay_dispersion" || metric.id === "delay_cv";
   const lines = kpiSeries[metric.id].map(([path, unit, scale = 1]) => {
     const raw = numericValue(dashboard, path);
@@ -257,21 +303,18 @@ function delayCard(metric, dashboard) {
       .map(key => ({aerodromo: "aeródromo", heliponto: "heliponto", vertiporto: "vertiporto"})[key]);
     const label = path.endsWith(".origin") && groups.length
       ? `entre voos com origem em ${groups.slice(0, -1).join(", ")}${groups.length > 1 ? " e " : ""}${groups.at(-1)}` : unit;
-    return ratio ? `<p>${escapeHtml(`${formatNumber(raw, 2)} ${label} (${formatNumber(100 * raw, 0)}% do atraso médio)`)}</p>`
-      : `<p>${escapeHtml(displayValue(raw * scale, unit))}</p>`;
+    return ratio ? `<p class="kv"><strong>${escapeHtml(formatNumber(raw, 2))}</strong><span>${escapeHtml(`${label} (${formatNumber(100 * raw, 0)}% do atraso médio)`)}</span></p>`
+      : valueHtml(raw * scale, unit);
   }).join("");
-  const extra = (status.lines || []).map(line => `<p>${escapeHtml(line)}</p>`).join("");
+  const extra = (status.lines || []).map(line => `<p class="kv-line">${escapeHtml(noRefs(line))}</p>`).join("");
   const corridors = String(status.note || "").includes("Nos corredores dedicados")
     ? " Nos corredores dedicados, só os eVTOL são geridos: não há comparação entre tipos de aeronave." : "";
-  const origins = " Os grupos são os tipos de aeronave (helicópteros e eVTOL) e os tipos de local de partida: aeródromo (como Campo de Marte, Congonhas e Guarulhos), heliponto (helipontos da RMSP) ou vertiporto (vertiportos dos eVTOL).";
   const note = metric.id === "delay_dispersion"
-    ? "Indicador adimensional (Produto III, Eq. 3.22): diferença entre o maior e o menor atraso médio dos grupos, dividida pelo atraso médio de todos os voos geridos. Zero indica grupos com o mesmo atraso; 0,38, por exemplo, indica que essa diferença equivale a 38% do atraso médio. Calculada em cada réplica; média das 50 réplicas." + origins + corridors
+    ? "Diferença entre o maior e o menor atraso médio dos grupos, dividida pelo atraso médio dos voos geridos; zero indica grupos com o mesmo atraso." + corridors
     : metric.id === "delay_cv"
-    ? "Indicador adimensional (Produto III, Eq. 3.23): desvio-padrão dos atrasos médios dos grupos em torno do atraso médio de todos os voos geridos, dividido por esse atraso médio. Zero indica grupos com o mesmo atraso; quanto maior, mais desigual a distribuição. Calculado em cada réplica; média das 50 réplicas." + origins + corridors
-    : metric.id === "group_mean_delay"
-    ? `${status.note || ""} Origem: aeródromo (como Campo de Marte, Congonhas e Guarulhos), heliponto (helipontos da RMSP) ou vertiporto (vertiportos dos eVTOL).`
-    : status.note;
-  return lines + extra + (note ? `<p><small>${escapeHtml(note)}</small></p>` : "");
+    ? "Desvio-padrão dos atrasos médios dos grupos, dividido pelo atraso médio dos voos geridos; zero indica grupos com o mesmo atraso." + corridors
+    : noRefs(status.note);
+  return lines + extra + (note ? `<small>${escapeHtml(note)}</small>` : "");
 }
 const resourceSeries = {
   throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)"
@@ -308,6 +351,7 @@ function displayValue(value, unit) {
     const text = formatCount(value);
     return `${text} ${text === "1" || text === "< 1" ? unit.replace(/^eventos/, "evento") : unit}`;
   }
+  if (/aeronave|voos\/5 min|instantes|réplicas/.test(unit)) return `${formatNumber(Math.round(value), 0)} ${unit}`.trim();
   // Preserve the scale of very small nonzero estimates and rates.
   const number = value !== 0 && Math.abs(value) < .01
     ? value.toExponential(2).replace(".", ",") : formatNumber(value, 2);
@@ -332,17 +376,17 @@ function lowcCriteria(run) {
 function riskRatioCard(row, reference) {
   const rows = state.comparison?.days?.flatMap(day => day.rows || []) || [];
   if (!reference && row?.scenario_key === "C0")
-    return "<p>Não se aplica</p><small>C0, somente com helicópteros, é o cenário de referência da inserção dos eVTOL.</small>";
-  if (!reference) return "<p>Indisponível</p><small>Referência não informada.</small>";
+    return `${statusHtml("Não se aplica")}<small>C0, somente com helicópteros, é a referência da inserção dos eVTOL.</small>`;
+  if (!reference) return `${statusHtml("Indisponível")}<small>Referência não informada.</small>`;
   if (String(row?.variant_key || "").toLowerCase() === String(reference).toLowerCase()) {
     // C1 is the reference of the other configurations; its own ratio is to C0 at the same LoWC criterion (nominal site).
     const criterion = row?.scenario_dimensions?.lowc_distance_nm;
     const c0 = rows.find(item => item.scenario_key === "C0" && item.scenario_dimensions?.lowc_distance_nm === criterion);
     const base = c0?.expected_mac_per_100k_flight_hours, value = row?.expected_mac_per_100k_flight_hours;
     const toC0 = base > 0 && value != null
-      ? `<p>${escapeHtml(displayValue(value / base, ""))} em relação a C0</p><small>Razão entre a taxa estimada de MAC desta configuração e a de C0 (somente helicópteros), no mesmo critério de LoWC. Esta configuração é a referência das demais comparações de risco.</small>`
+      ? `<p class="kv"><strong>${escapeHtml(displayValue(value / base, ""))}</strong><span>em relação a C0</span></p><small>Razão entre a taxa estimada de MAC desta configuração e a de C0 (somente helicópteros), no mesmo critério de LoWC.</small>`
       : "";
-    return toC0 || "<p>Não se aplica</p><small>Esta configuração é a referência das comparações de risco.</small>";
+    return toC0 || `${statusHtml("Não se aplica")}<small>Esta configuração é a referência das comparações de risco.</small>`;
   }
   const ref = rows.find(item => String(item.variant_key || "").toLowerCase() === String(reference).toLowerCase());
   const dims = ref?.scenario_dimensions || {};
@@ -350,7 +394,7 @@ function riskRatioCard(row, reference) {
   const name = row?.disturbed ? ({C3: "C5", C4: "C6", C7: "C9", C8: "C10"}[family] || family) : family;
   const arch = dims.airspace === "dedicated_uam" ? "corredores dedicados" : "REH compartilhada";
   const stage = dims.vertiports ? `, ${dims.vertiports} vertiportos` : "";
-  return `<p>${escapeHtml(displayValue(valueAt(row, "risk_ratio_vs_reference"), ""))}</p><small>Razão entre a taxa estimada de MAC desta configuração e a de ${escapeHtml(name)} (${arch}, sem gestão${stage}), na mesma condição operacional.</small>`;
+  return `<p class="kv"><strong>${escapeHtml(displayValue(valueAt(row, "risk_ratio_vs_reference"), ""))}</strong><span>em relação a ${escapeHtml(name)}</span></p><small>${escapeHtml(name)}: ${arch}, sem gestão${stage}, na mesma condição operacional.</small>`;
 }
 
 function eventCount(value, replicas) {
@@ -377,33 +421,34 @@ function comparisonRow() {
 }
 function renderMetrics(dashboard) {
   const run = state.runs[state.activeRunIndex];
+  renderEquityBars(dashboard);
   for (const panel of cardPanels) {
     document.getElementById(`kpis-${panel}`).innerHTML = publicCatalog(panel).map(metric => {
       let values = (kpiSeries[metric.id] || []).map(([path, unit, scale = 1]) => {
         const raw = numericValue(dashboard, path);
         const value = raw == null ? null : raw * scale;
-        return `<p>${escapeHtml(unit === "eventos" ? eventCount(value, run.replica_count) : displayValue(value, unit))}</p>`;
+        return unit === "eventos" ? valueHtml(value, run.replica_count > 1 ? "eventos por réplica (média)" : "eventos") : valueHtml(value, unit);
       }).join("");
       if (metric.id === "loss_of_separation") values += lowcCriteria(run);
-      if (metric.id === "trajectory_conformity" && values) values += "<p><small>Valores negativos indicam trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</small></p>";
+      if (metric.id === "trajectory_conformity" && values) values += "<small>Negativa: trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</small>";
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
         const rate = numericValue(dashboard, "safety.expected_mac_per_100k_flight_hours");
-        values = `<p>${escapeHtml(displayValue(target == null ? null : target * 100000, "MAC/100.000 h de voo"))}</p><p>${rate == null || target == null ? "Comparação indisponível" : rate <= target * 100000 ? "Nível de Segurança ≤ TLS" : "Nível de Segurança > TLS"}</p><small>Comparação indicativa com o TLS provisório do Produto III; não constitui demonstração de cumprimento da meta.</small>`;
+        values = `${valueHtml(target == null ? null : target * 100000, "MAC/100.000 h de voo")}<p class="kv-line">${rate == null || target == null ? "Comparação indisponível" : rate <= target * 100000 ? "Nível de segurança ≤ TLS" : "Nível de segurança > TLS"}</p><small>TLS provisório; comparação indicativa, sem demonstrar o cumprimento da meta.</small>`;
       }
       if (metric.id === "risk_ratio") {
         const row = comparisonRow();
         const reference = row?.reference_variant_key;
         values = riskRatioCard(row, reference);
       }
-      if (resourceSeries[metric.id]) values = "<p>Resultados por recurso no mapa e no ranking acima.</p>";
+      if (resourceSeries[metric.id]) values = "<p class=\"kv-line\">Resultados por recurso no mapa e no ranking acima.</p>";
       if (metric.id === "flight_time_variability" && run.indicator_maps?.od_pairs?.features?.some(feature => feature.properties.iqr_s != null)) {
-        values = "<p>IQR e desvio padrão por par OD no mapa.</p>";
+        values = "<p class=\"kv-line\">IQR e desvio-padrão por par OD no mapa.</p>";
       }
       if (Object.hasOwn(delayStatus, metric.id)) values = delayCard(metric, dashboard) || values;
-      if (!values) values = "<p>Indisponível</p><small>Sem cálculo ou dados disponíveis para este indicador.</small>";
-      const estimate = metric.id === "estimated_mac" ? "<small>Estimativa probabilística pela Eq. 3.2.</small>" : "";
-      return `<article class="metric" data-kpi="${metric.id}"><h3>${escapeHtml(metric.name)}</h3><div class="kpi-value">${values}</div>${estimate}<small>${escapeHtml(metric.pdf_reference)}</small></article>`;
+      if (!values) values = `${statusHtml("Indisponível")}<small>Sem dados para este indicador.</small>`;
+      const estimate = metric.id === "estimated_mac" ? "<small>Estimativa probabilística a partir dos NMAC.</small>" : "";
+      return `<article class="metric" data-kpi="${metric.id}"><h3>${escapeHtml(metric.name)}</h3><div class="kpi-value">${values}</div>${estimate}</article>`;
     }).join("");
   }
 }
@@ -436,12 +481,22 @@ function evtolAirportNote(data) {
   const replicas = data?.available ? ` Média de ${data.replica_count || 1} réplicas.` : "";
   return `Análise separada: somente os eVTOL, em relação ao tráfego comercial dos aeroportos de Congonhas (SBSP) e Guarulhos (SBGR) registrado pelo Flightradar24 (FR24) em ${day}; os helicópteros ficam na análise acima. Taxas por hora de voo de eVTOL.${limits}${replicas}`;
 }
+// FR24 cards: the leading value and its unit in bold (lists and statuses as plain lines).
+function airportLine(title, line) {
+  const text = String(line);
+  if (title === "Eventos por aeroporto" || title === "Voos com LoWC" || /^(Não se aplica|Indisponível)/.test(text))
+    return `<p class="kv-line">${escapeHtml(text)}</p>`;
+  const match = text.match(/^(< 1|[0-9.,e+\-]+)(?: (MAC\/100\.000 h de voo|eventos?\/h de voo|eventos?|m))?(.*)$/);
+  if (!match) return `<p class="kv-line">${escapeHtml(text)}</p>`;
+  const head = match[2] ? `${match[1]} ${match[2]}` : match[1], rest = match[3].trim();
+  return `<p class="kv"><strong>${escapeHtml(head)}</strong>${rest ? `<span>${escapeHtml(rest)}</span>` : ""}</p>`;
+}
 function renderEvtolAirport(dashboard) {
   const container = document.getElementById("evtol-airport-safety");
   if (!container) return;
   const data = dashboard?.evtol_airport_safety;
   container.innerHTML = evtolAirportCards(data).map(([title, lines]) =>
-    `<article class="metric" data-kpi="evtol_airport"><h3>${escapeHtml(title)}</h3><div class="kpi-value">${lines.map(line => `<p>${escapeHtml(line)}</p>`).join("")}</div></article>`).join("");
+    `<article class="metric" data-kpi="evtol_airport"><h3>${escapeHtml(title)}</h3><div class="kpi-value">${lines.map(line => airportLine(title, line)).join("")}</div></article>`).join("");
   setText("evtol-airport-note", evtolAirportNote(data));
 }
 function boxplotSvg(values, label) {

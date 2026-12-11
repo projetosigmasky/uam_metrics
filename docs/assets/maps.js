@@ -914,15 +914,14 @@ function updateMapInfo() {
 function initMaps() {
   bind3DControls();
   bindConflictPairControls();
-  document.getElementById("capacity-map-circea").addEventListener("change", () => renderIndicatorMap(true));
   document.querySelectorAll(".od-filters").forEach(filters => {
     filters.addEventListener("change", () => renderIndicatorMap(true));
   });
-  for (const id of ["overview-heat", "efficiency-bands", "capacity-bands", "efficiency-map-metric", "efficiency-map-planned", "capacity-map-waypoints", "capacity-map-grid"]) {
+  for (const id of ["overview-heat", "efficiency-bands", "conformity-bands", "capacity-bands", "capacity-map-waypoints", "capacity-map-grid"]) {
     document.getElementById(id).addEventListener("change", () => renderIndicatorMap(true));
   }
-  document.getElementById("efficiency-intensity").addEventListener("input", () => {
-    const view = indicatorViews.get("efficiency");
+  for (const id of ["efficiency", "conformity"]) document.getElementById(`${id}-intensity`).addEventListener("input", () => {
+    const view = indicatorViews.get(id);
     if (view?.tracks) view.tracks.setStyle(view.trackStyle);
   });
   for (const [id, layer] of [
@@ -1003,9 +1002,59 @@ function renderMaps(run) {
 }
 
 const indicatorViews = new Map();
-// Batlow (inverted), Scientific colour maps 9, Fabio Crameri, MIT.
-// Larger values are darker against the light basemap.
-const indicatorColors = ["#FDAC9E", "#D29343", "#3C6D56", "#011959"];
+// Meeting of 11/12/2026: sequential palettes (light = small, dark = large); conformity with mirrored negative bands.
+const inefficiencyColors = ["#FECC5C", "#FD8D3C", "#E31A1C", "#800026"];
+const conformityColors = ["#9ECAE1", "#4292C6", "#2171B5", "#08306B", "#F16913"];
+function conformityBand(value) {
+  if (value > 0) return 4;
+  return value > -5 ? 0 : value > -15 ? 1 : value > -30 ? 2 : 3;
+}
+function haversineMeters([lon1, lat1], [lon2, lat2]) {
+  const rad = Math.PI / 180, dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+}
+// Planned horizontal inefficiency of each planned route: length over the straight line between its planned ends, minus one.
+const plannedInefficiencyCache = new WeakMap();
+function plannedInefficiencyRoutes(layers) {
+  if (plannedInefficiencyCache.has(layers)) return plannedInefficiencyCache.get(layers);
+  const features = (layers.planned_routes?.features || []).map(feature => {
+    const c = feature.geometry.coordinates;
+    let length = 0;
+    for (let i = 1; i < c.length; i++) length += haversineMeters(c[i - 1], c[i]);
+    const straight = c.length > 1 ? haversineMeters(c[0], c.at(-1)) : 0;
+    return {...feature, properties: {...feature.properties, planned_hfe_pct: straight > 0 ? 100 * (length / straight - 1) : null}};
+  });
+  plannedInefficiencyCache.set(layers, features);
+  return features;
+}
+// OD pair -> mean trajectory of its most flown planned route (the route actually flown), keyed by the planned ends.
+const odRouteCache = new WeakMap();
+function odRoutes(layers) {
+  if (odRouteCache.has(layers)) return odRouteCache.get(layers);
+  const key = ([lon, lat]) => `${Number(lon).toFixed(4)},${Number(lat).toFixed(4)}`;
+  const best = new Map();
+  const planned = layers.planned_routes?.features || [], tracks = layers.mean_tracks?.features || [];
+  planned.forEach((feature, i) => {
+    const c = feature.geometry.coordinates, track = tracks[i];
+    if (!track || c.length < 2) return;
+    const k = `${key(c[0])}|${key(c.at(-1))}`, flights = feature.properties.flights || 0;
+    if (!best.has(k) || best.get(k).flights < flights) best.set(k, {flights, geometry: track.geometry});
+  });
+  odRouteCache.set(layers, best);
+  return best;
+}
+function odRouteGeometry(layers, feature) {
+  const c = feature.geometry.coordinates;
+  const key = ([lon, lat]) => `${Number(lon).toFixed(4)},${Number(lat).toFixed(4)}`;
+  return odRoutes(layers).get(`${key(c[0])}|${key(c.at(-1))}`)?.geometry || feature.geometry;
+}
+// Capacity: cells of the Helicopter Control Area (occupancy), suggested 5 km² cells and waypoints, three distinct ramps.
+const circeaColors = ["#F7F4F9", "#D4B9DA", "#C994C7", "#980043"];
+const suggestionColors = ["#74C476", "#31A354", "#006D2C", "#00441B"];
+const waypointColors = ["#FECC5C", "#FD8D3C", "#E31A1C", "#800026"];
+// Sequential yellow-orange-red ramp (meeting of 11/12/2026): larger values are darker against the light basemap.
+const indicatorColors = ["#FECC5C", "#FD8D3C", "#E31A1C", "#800026"];
 const unavailableColor = "#64748b";
 
 function indicatorColor(value, thresholds) {
@@ -1054,16 +1103,18 @@ function bindCapacityResources(view, resources) {
   };
   view.selectedResource = null;
   for (const resource of resources) resource.layer.on("click", () => select(resource, false));
-  const groups = [["Waypoint", "Waypoints pelo percentil 95 de operações por hora"], ["Quadrícula", "Quadrículas por pico de voos"]];
+  const groups = [["Quadrícula", "Quadrículas da Área de Controle Helicóptero pelo tempo ocupado", "Tempo ocupada (%)", v => formatNumber(v, 1)],
+    ["Waypoint", "Waypoints pelo percentil 95 de operações por hora", "P95 (operações/h)", v => formatNumber(Math.round(v), 0)],
+    ["Sugestão", "Sugestão de quadrículas pelo pico de aeronaves", "Pico (aeronaves/5 min)", v => formatNumber(Math.round(v), 0)]];
   ranking.replaceChildren();
-  for (const [type, title] of groups) {
+  for (const [type, title, header, format] of groups) {
     const top = resources.filter(resource => resource.type === type)
       .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label, "pt-BR")).slice(0, 5);
     if (!top.length) continue;
     const table = document.createElement("table");
     table.className = "comparison-table";
-    table.innerHTML = `<caption>${title} · Top 5</caption><thead><tr><th scope="col">Recurso</th><th scope="col">${type === "Waypoint" ? "P95 (ops/h)" : "Pico (voos/5 min)"}</th></tr></thead><tbody>${top.map(resource =>
-      `<tr><td><button type="button" class="resource-map-link">${escapeHtml(resource.label)}</button></td><td>${formatNumber(resource.score, 2)}</td></tr>`).join("")}</tbody>`;
+    table.innerHTML = `<caption>${title} · Top 5</caption><thead><tr><th scope="col">Recurso</th><th scope="col">${header}</th></tr></thead><tbody>${top.map(resource =>
+      `<tr><td><button type="button" class="resource-map-link">${escapeHtml(resource.label)}</button></td><td>${resource.score >= 0 ? format(resource.score) : "—"}</td></tr>`).join("")}</tbody>`;
     table.querySelectorAll("button").forEach((button, i) => button.addEventListener("click", () => select(top[i], true)));
     ranking.append(table);
   }
@@ -1140,30 +1191,32 @@ function drawCirceaGrid(view, run, layers, legend, messages) {
   const replica = run.metadata?.replica;
   const source = full ? `${full.replicas} réplicas, com registros a cada segundo` :
     data ? `Réplica ilustrativa${replica == null ? "" : ` (réplica ${replica})`}` : "";
-  messages.push("18 quadrículas da Área de Controle Helicóptero. Os limites internos aproximam o desenho da CIRCEA 100-116, que não publica as suas coordenadas; todas as altitudes são consideradas.");
-  if (data) messages.push(`${source}. Cada cor mostra a fração dos instantes observados com pelo menos uma aeronave na quadrícula, o limite de referência adotado no modelo; a ocupação por mais de uma aeronave ao mesmo tempo é analisada no relatório.`);
+  if (data) messages.push(`Quadrículas: ${source.charAt(0).toLowerCase() + source.slice(1)}; limites internos aproximados da CIRCEA 100-116.`);
   else messages.push("Ocupação indisponível para este cenário.");
   for (const feature of model.grid.features) {
     const {resource_id: label, capacity} = feature.properties;
     const cell = data?.cells[label];
     const pct = cell && data.observations > 0 ? 100 * cell.at_limit / data.observations : null;
-    const fillColor = indicatorColor(pct, [0, 5, 20]);
+    const fillColor = pct == null ? unavailableColor : circeaColors[indicatorBand(pct, [0, 5, 20])];
     const layer = L.polygon(L.GeoJSON.coordsToLatLngs(feature.geometry.coordinates, 1), {
-      color: "#334155", weight: 1.5, fillColor, fillOpacity: .72
+      color: "#334155", weight: 1.5, fillColor, fillOpacity: .6
     }).addTo(view.data);
     layer.bindTooltip(`${escapeHtml(label)} · ${escapeHtml(displayValue(pct, "%"))} dos instantes com a quadrícula ocupada<br>Limite de referência: ${capacity} aeronave`);
-    resources.push({type: "Quadrícula", label, layer, center: layer.getBounds().getCenter(),
+    resources.push({type: "Quadrícula", label, layer, center: layer.getBounds().getCenter(), score: pct ?? -1, unit: "%",
       metrics: [["Tempo com a quadrícula ocupada", pct, "%"], ["Limite de referência", capacity, "aeronave(s)"],
         ["Ocupação máxima observada", cell?.peak, "aeronave(s)"], ["Instantes com a quadrícula ocupada", cell?.at_limit, "instantes"],
         ["Total de instantes observados", data?.observations, "instantes"]]});
   }
-  if (data?.observations > 0) ["0%", ">0 a 5%", ">5 a 20%", "Acima de 20%"].forEach((label, i) => legend.push([indicatorColors[i], `${label} dos instantes com a quadrícula ocupada`]));
+  if (data?.observations > 0) ["0%", "mais de 0 até 5%", "mais de 5 até 20%", "acima de 20%"].forEach((label, i) => legend.push([circeaColors[i], `Quadrícula ocupada em ${label} do tempo`]));
   else legend.push([unavailableColor, "Sem observações"]);
   return resources;
 }
 
 function renderIndicatorMap(refresh = false) {
-  const id = state.activeKpa;
+  for (const id of state.activeKpa === "efficiency" ? ["efficiency", "conformity"] : [state.activeKpa]) renderIndicatorMapFor(id, refresh);
+}
+
+function renderIndicatorMapFor(id, refresh = false) {
   const run = state.mapRun;
   const node = document.getElementById(`indicator-map-${id}`);
   if (!node || !run || document.getElementById("dashboard-content").hidden) return;
@@ -1181,7 +1234,7 @@ function renderIndicatorMap(refresh = false) {
     const route = (data, color) => L.geoJSON(data || emptyFeatureCollection(), {
       interactive: false, style: {color, weight: backdrop ? 2 : 1, opacity: backdrop ? .9 : .32, fillOpacity: backdrop ? .16 : .04}
     }).addTo(view.context);
-    if (id !== "predictability" && id !== "equity") {
+    if (id !== "equity") {
       route(run.official_reh, "#036985");
       route(state.uamProjection, "#be185d");
       route(state.uamCenterlines, "#be185d");
@@ -1228,61 +1281,66 @@ function renderIndicatorMap(refresh = false) {
     if (!events.features.length) messages.push(run.conflicts ? "Nenhum evento para esta seleção na réplica ilustrativa." : "Dados de eventos indisponíveis.");
   }
   if (id === "efficiency") {
-    const planned = document.getElementById("efficiency-map-planned").checked;
-    const metric = document.getElementById("efficiency-map-metric").value;
-    const selected = feature => Number.isFinite(feature.properties[metric]) &&
-      document.getElementById(`efficiency-band-${indicatorBand(feature.properties[metric], [5, 15, 30])}`).checked;
-    view.tracks = null;
-    if (planned && layers.planned_routes?.features.some(selected)) {
-      draw(layers.planned_routes, {filter: selected, style: {color: "#475569", weight: 5, dashArray: "6 6", opacity: .35},
-        onEachFeature: (feature, layer) => layer.bindTooltip("Rota planejada")});
-      legend.push(["#475569", "Traçado planejado (tracejado)"]);
-    }
-    if (present(layers.mean_tracks)) {
-      const maxFlights = layers.mean_tracks.features.reduce((max, f) => Math.max(max, f.properties.flights), 1);
+    const features = plannedInefficiencyRoutes(layers);
+    if (features.length) {
+      const selected = feature => Number.isFinite(feature.properties.planned_hfe_pct) &&
+        document.getElementById(`efficiency-band-${indicatorBand(feature.properties.planned_hfe_pct, [5, 15, 30])}`).checked;
+      const maxFlights = features.reduce((max, f) => Math.max(max, f.properties.flights), 1);
       view.trackStyle = ({properties: p}) => ({
-        color: indicatorColor(p[metric], [5, 15, 30]), weight: 4,
-        opacity: .05 + Number(document.getElementById("efficiency-intensity").value) / 100 *
-          (.18 + .65 * Math.sqrt(p.flights / maxFlights))
+        color: inefficiencyColors[indicatorBand(p.planned_hfe_pct, [5, 15, 30])], weight: 4,
+        opacity: .05 + Number(document.getElementById("efficiency-intensity").value) / 100 * (.18 + .65 * Math.sqrt(p.flights / maxFlights))
       });
-      view.tracks = draw(layers.mean_tracks, {filter: selected, style: view.trackStyle,
+      view.tracks = draw({type: "FeatureCollection", features}, {filter: selected, style: view.trackStyle,
         onEachFeature: ({properties: p}, layer) => layer.bindTooltip(
-          `${formatNumber(p.flights)} voos nesta rota<br>Distância excedente em relação à linha reta: ${percent(p.horizontal_excess_pct)}<br>Distância excedente em relação ao plano: ${percent(p.conformity_excess_pct)}`)});
-      const count = view.tracks.getLayers().length;
-      messages.push(`${count} de ${layers.mean_tracks.features.length} trajetórias médias nas faixas selecionadas.`);
-      ["Até 5%", ">5 a 15%", ">15 a 30%", "Acima de 30%"].forEach((label, i) => {
-        if (document.getElementById(`efficiency-band-${i}`).checked) legend.push([indicatorColors[i], label]);
+          `${formatNumber(p.flights)} voos nesta rota<br>Ineficiência horizontal planejada: <b>${percent(p.planned_hfe_pct)}</b>`)});
+      messages.push(`${view.tracks.getLayers().length} de ${features.length} rotas planejadas nas faixas selecionadas.`);
+      ["Até 5%", "Mais de 5 até 15%", "Mais de 15 até 30%", "Acima de 30%"].forEach((label, i) => {
+        if (document.getElementById(`efficiency-band-${i}`).checked) legend.push([inefficiencyColors[i], label]);
       });
-    } else messages.push(layers.mean_tracks ? "Nenhum voo com cobertura suficiente para comparar plano e execução." : "Trajetórias médias indisponíveis para esta configuração.");
+    } else messages.push("Rotas planejadas indisponíveis para esta configuração.");
   }
-  const circea = id === "capacity" && document.getElementById("capacity-map-circea").checked;
+  if (id === "conformity") {
+    const table = window.__UAM_ROUTE_CONFORMITY__?.[run.inherits_from || run.id];
+    if (present(layers.mean_tracks) && table) {
+      const features = layers.mean_tracks.features.map(feature =>
+        ({...feature, properties: {...feature.properties, conformity_pct: table[feature.properties.route_id] ?? null}}));
+      const selected = feature => Number.isFinite(feature.properties.conformity_pct) &&
+        document.getElementById(`conformity-band-${conformityBand(feature.properties.conformity_pct)}`).checked;
+      const maxFlights = features.reduce((max, f) => Math.max(max, f.properties.flights), 1);
+      view.trackStyle = ({properties: p}) => ({
+        color: conformityColors[conformityBand(p.conformity_pct)], weight: 4,
+        opacity: .05 + Number(document.getElementById("conformity-intensity").value) / 100 * (.18 + .65 * Math.sqrt(p.flights / maxFlights))
+      });
+      view.tracks = draw({type: "FeatureCollection", features}, {filter: selected, style: view.trackStyle,
+        onEachFeature: ({properties: p}, layer) => layer.bindTooltip(
+          `${formatNumber(p.flights)} voos nesta rota<br>Conformidade: <b>${percent(p.conformity_pct)}</b> em relação à distância planejada`)});
+      messages.push(`${view.tracks.getLayers().length} de ${features.length} trajetórias médias nas faixas selecionadas.`);
+      ["De 0 até −5%", "Menos de −5 até −15%", "Menos de −15 até −30%", "Abaixo de −30%", "Acima de 0%"].forEach((label, i) => {
+        if (document.getElementById(`conformity-band-${i}`).checked && features.some(f => Number.isFinite(f.properties.conformity_pct) && conformityBand(f.properties.conformity_pct) === i))
+          legend.push([conformityColors[i], label]);
+      });
+    } else messages.push(table ? "Trajetórias médias indisponíveis para esta configuração." : "Conformidade por rota indisponível para esta configuração.");
+  }
   if (id === "capacity") {
-    for (const key of ["waypoints", "grid"]) document.getElementById(`capacity-map-${key}`).disabled = circea;
-    document.getElementById("capacity-bands").disabled = circea || !document.getElementById("capacity-map-waypoints").checked;
-    if (circea) view.map.removeLayer(view.context);
-    else if (!view.map.hasLayer(view.context)) view.context.addTo(view.map);
-  }
-  if (circea) {
-    bindCapacityResources(view, drawCirceaGrid(view, run, layers, legend, messages));
-  } else if (id === "capacity") {
-    const resources = [];
+    document.getElementById("capacity-bands").disabled = !document.getElementById("capacity-map-waypoints").checked;
+    // The 18 cells of the Helicopter Control Area are always shown; the 5 km² grid is an optional suggestion layer.
+    const resources = drawCirceaGrid(view, run, layers, legend, messages);
     if (document.getElementById("capacity-map-grid").checked) {
       const grid = layers.capacity_grid?.lat_step ? layers.capacity_grid : sampledCapacityGrid(run);
       if (grid?.cells?.length) {
-        messages.push(grid.sampled ? `Picos na réplica ilustrativa, com posições a cada ${run.trajectory_3d.sample_seconds} s.` :
-          `Média dos picos de ${grid.replicas} réplicas com janelas completas.`);
         for (const [lat, lon, peak] of grid.cells) {
           const {lat_step: dy, lon_step: dx} = grid;
+          const band = indicatorBand(peak, [1, 2, 4]);
           const layer = L.rectangle([[lat * dy, lon * dx], [(lat + 1) * dy, (lon + 1) * dx]], {
-            color: indicatorColor(peak, [1, 2, 4]), fillOpacity: .5, weight: 1
-          }).bindTooltip(`${grid.sampled ? "Pico na réplica ilustrativa" : "Média dos picos"}: ${formatNumber(peak, 2)} voos/5 min (helicópteros e eVTOL, nos dois sentidos)<br>${formatNumber(grid.replicas)} réplicas`).addTo(view.data);
+            color: suggestionColors[band], fill: true, fillOpacity: .08, weight: 1.6, dashArray: "4 3"
+          }).bindTooltip(`Sugestão de quadrícula: pico de ${formatNumber(Math.round(peak), 0)} aeronave(s) em 5 min (média das réplicas)`).addTo(view.data);
           const center = layer.getBounds().getCenter();
-          resources.push({type: "Quadrícula", label: `Célula ${formatNumber(center.lat, 3)}°, ${formatNumber(center.lng, 3)}°`,
-            center, layer, score: peak, unit: "voos/5 min",
-            metrics: [[grid.sampled ? "Pico na réplica ilustrativa" : "Média dos picos por réplica", peak, "voos/5 min"], ["Réplicas com janela completa", grid.replicas, "réplicas"]]});
+          resources.push({type: "Sugestão", label: `Célula ${formatNumber(center.lat, 3)}°, ${formatNumber(center.lng, 3)}°`,
+            center, layer, score: peak, unit: "aeronave(s)",
+            metrics: [["Pico de aeronaves em 5 min (média das réplicas)", peak, "aeronave(s)"], ["Réplicas com janela completa", grid.replicas, "réplicas"]]});
         }
-        scale(["Célula: até 1 voo/5 min", "Célula: >1 a 2", "Célula: >2 a 4", "Célula: acima de 4"]);
-      } else messages.push(grid ? "Sem janelas completas com registros para a quadrícula." : "Quadrícula disponível após reprocessar os STATELOGs.");
+        ["até 1", "2", "3 e 4", "acima de 4"].forEach((label, i) => legend.push([suggestionColors[i], `Sugestão de quadrícula: pico de ${label} aeronave(s)/5 min`]));
+      } else messages.push("Sugestão de quadrículas indisponível para este cenário.");
     }
     if (document.getElementById("capacity-map-waypoints").checked) {
       let count = 0;
@@ -1294,8 +1352,8 @@ function renderIndicatorMap(refresh = false) {
         if (!document.getElementById(`capacity-band-${band}`).checked) continue;
         const [lon, lat] = feature.geometry.coordinates;
         const layer = L.circleMarker([lat, lon], {radius: 6, color: "#172033", weight: 1.5,
-          fillColor: indicatorColors[band], fillOpacity: 1
-        }).bindTooltip(`${escapeHtml(feature.properties.label)} · ${displayValue(ranking.capacity_reference_per_hour, "operações/h")} (fluxo de referência)`).addTo(view.data);
+          fillColor: waypointColors[band], fillOpacity: 1
+        }).bindTooltip(`${escapeHtml(feature.properties.label)} · ${formatNumber(Math.round(ranking.capacity_reference_per_hour), 0)} operações/h (fluxo de referência)`).addTo(view.data);
         resources.push({type: "Waypoint", label: feature.properties.label, center: layer.getLatLng(), layer,
           score: ranking.capacity_reference_per_hour, unit: "operações/h",
           metrics: [["Fluxo de referência (percentil 95)", ranking.capacity_reference_per_hour, "operações/h"],
@@ -1304,20 +1362,20 @@ function renderIndicatorMap(refresh = false) {
         count++;
       }
       ["0", "4", "8", "12 ou mais"].forEach((label, i) => {
-        if (document.getElementById(`capacity-band-${i}`).checked) legend.push([indicatorColors[i], `Waypoint: ${label} operações/h`]);
+        if (document.getElementById(`capacity-band-${i}`).checked) legend.push([waypointColors[i], `Waypoint: ${label} operações/h`]);
       });
       if (!count) messages.push("Nenhum waypoint com estimativa nas faixas selecionadas.");
     }
     bindCapacityResources(view, resources);
   }
-  if (id === "predictability" || id === "equity") {
-    const predictability = id === "predictability";
+  if (id === "predictability") {
+    const predictability = true;
     const metric = document.getElementById("predictability-map-metric").value;
     const features = layers.od_pairs?.features || [];
     const {visible, count} = selectOdFeatures(id, features, metric, firstRender);
     if (features.length) {
-      messages.push(`${visible.length} de ${count} pares do recorte no mapa · ${features.length} pares no cenário.`);
-      draw({type: "FeatureCollection", features: visible}, {
+      messages.push(`${visible.length} de ${count} pares no mapa.`);
+      draw({type: "FeatureCollection", features: visible.map(feature => ({...feature, geometry: odRouteGeometry(layers, feature)}))}, {
         style: ({properties: p}) => ({color: predictability ? indicatorColor(p[metric], [30, 60, 120]) : unavailableColor,
           weight: 3, opacity: .84, dashArray: predictability && p[metric] == null ? "5 5" : null}),
         onEachFeature: ({properties: p, geometry}, layer) => {
@@ -1337,13 +1395,12 @@ function renderIndicatorMap(refresh = false) {
 
   setText(`indicator-status-${id}`, messages.join(" "));
   indicatorLegend(id, legend);
-  if (firstRender || (id === "capacity" && Boolean(view.circea) !== circea) || (refresh && ["predictability", "equity"].includes(id))) {
+  if (firstRender || (refresh && id === "predictability")) {
     const dataBounds = view.data.getBounds();
     const bounds = dataBounds.isValid() ? dataBounds : view.context.getBounds();
     if (bounds.isValid()) view.map.fitBounds(bounds.pad(.12), {animate: false, maxZoom: 12});
     else view.map.setView([-23.5505, -46.6333], 10);
   }
-  view.circea = circea;
   view.rendered = true;
 }
 

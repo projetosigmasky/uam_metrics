@@ -1220,3 +1220,18 @@ input[type="checkbox"] {
   .od-layout { grid-template-columns: minmax(0, 1fr); }
   .od-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Meeting of 11/12/2026: value and unit in bold, description below in normal type; equity bars. */
+.kpi-value { font-size: 15px; font-weight: 400; }
+.kpi-value p { margin: 10px 0; }
+.kpi-value p.kv strong { display: block; font-size: 21px; font-weight: 700; line-height: 1.2; }
+.kpi-value p.kv span { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--muted); }
+.kpi-value p.kv-line { font-size: 14px; font-weight: 600; }
+.equity-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px 32px; margin-top: 8px; }
+.equity-group h4 { margin: 0 0 10px; font-size: 15px; }
+.equity-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+.equity-track { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.equity-bar { display: inline-block; height: 20px; border-radius: 0 4px 4px 0; background: #2a78d6; }
+.equity-track b { white-space: nowrap; }
+.equity-track em { color: var(--muted); font-size: 13px; }
+.equity-empty { color: var(--muted); }
