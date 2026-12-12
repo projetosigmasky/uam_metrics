@@ -1235,3 +1235,14 @@ input[type="checkbox"] {
 .equity-track b { white-space: nowrap; }
 .equity-track em { color: var(--muted); font-size: 13px; }
 .equity-empty { color: var(--muted); }
+
+/* Rankings in bar plots (11/12/2026). */
+.ranking-controls { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.ranking-bars { margin-top: 10px; }
+.ranking-row { display: grid; grid-template-columns: 28px minmax(140px, 300px) 1fr; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
+.ranking-pos { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.ranking-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking-track { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.ranking-bar { display: inline-block; height: 18px; border-radius: 0 4px 4px 0; }
+.ranking-track b { white-space: nowrap; }
+.ranking-track small { color: var(--muted); white-space: nowrap; }

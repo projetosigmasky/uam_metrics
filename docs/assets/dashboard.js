@@ -1,3 +1,6 @@
+// ajustes-ranking-tipo-1112
+// ajustes-ranking-rotas-1112
+// ajustes-rankings-1112
 // ajustes-reuniao-1112
 const state = {runs: [], runSummaries: [], comparison: null, activeRunIndex: 0, activeDayKey: null, activeKpa: "maps"};
 const pendingRunLoads = new Map();
@@ -217,7 +220,65 @@ function valueHtml(value, unit) {
 function statusHtml(text) {
   return `<p class="kv"><strong>${escapeHtml(text)}</strong></p>`;
 }
-// Equity: mean ground delay of the managed flights by group, as bars (instead of the OD map).
+// Predictability: bar ranking of the OD pairs split by the route actually flown, least predictable first (11/12/2026).
+const rankingColors = ["#FECC5C", "#FD8D3C", "#E31A1C", "#800026"];
+function odName([lon, lat]) {
+  const key = `${Number(lon).toFixed(4)},${Number(lat).toFixed(4)}`;
+  return window.__UAM_OD_NAMES__?.[key] || `${formatNumber(lat, 3)}°, ${formatNumber(lon, 3)}°`;
+}
+function predictabilityItems(run, vehicle) {
+  const layers = run?.indicator_maps || {};
+  const table = window.__UAM_ROUTE_VARIABILITY__?.[run?.inherits_from || run?.id];
+  if (table && layers.planned_routes?.features?.length) {
+    const groups = new Map();
+    for (const feature of layers.planned_routes.features) {
+      const stats = table[feature.properties.route_id]?.[vehicle];
+      if (!stats) continue;
+      const c = feature.geometry.coordinates, key = `${c[0]}|${c.at(-1)}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({coords: c, flights: stats[0], iqr_s: stats[1], std_s: stats[2]});
+    }
+    const items = [];
+    for (const list of groups.values()) {
+      list.sort((a, b) => b.flights - a.flights);
+      list.forEach((item, i) => items.push({...item, route: list.length > 1 ? `rota ${i + 1} de ${list.length}` : ""}));
+    }
+    return {items, unit: "rotas"};
+  }
+  return {items: (layers.od_pairs?.features || []).map(f => ({coords: f.geometry.coordinates, flights: f.properties.flights,
+    iqr_s: f.properties.iqr_s, std_s: f.properties.std_s, route: ""})), unit: "pares"};
+}
+let rankingRun = null;
+function renderPredictabilityRanking(run = rankingRun) {
+  const node = document.getElementById("predictability-ranking");
+  if (!node) return;
+  rankingRun = run;
+  const metric = document.getElementById("predictability-map-metric").value;
+  const minimum = Number(document.getElementById("predictability-minimum").value);
+  const limit = Number(document.getElementById("predictability-limit").value);
+  const vehicle = document.getElementById("predictability-vehicle").value;
+  const {items, unit} = predictabilityItems(run, vehicle);
+  const eligible = items.filter(item => item.flights >= minimum && Number.isFinite(item[metric]))
+    .sort((a, b) => b[metric] - a[metric] || b.flights - a.flights);
+  const shown = eligible.slice(0, limit);
+  const max = Math.max(...shown.map(item => item[metric]), 30);   // scale of at least 30 s (the first band), so small values stay short
+  const band = value => { const i = [30, 60, 120].findIndex(limitValue => value <= limitValue); return i < 0 ? 3 : i; };
+  setText("predictability-ranking-status", items.length
+    ? `${shown.length} de ${eligible.length} ${unit} com pelo menos ${minimum} voos nas réplicas.`
+    : vehicle === "eVTOL" ? "Sem voos de eVTOL nesta configuração." : "Sem voos de helicópteros nesta configuração.");
+  node.innerHTML = shown.map((item, i) => {
+    const value = item[metric];
+    const label = `${odName(item.coords[0])} → ${odName(item.coords.at(-1))}${item.route ? ` · ${item.route}` : ""}`;
+    return `<div class="ranking-row"><span class="ranking-pos">${i + 1}</span><span class="ranking-label" title="${escapeHtml(label)}">${escapeHtml(label)}</span>` +
+      `<span class="ranking-track"><span class="ranking-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%;background:${rankingColors[band(value)]}"></span>` +
+      `<b>${escapeHtml(formatNumber(value, value < 10 ? 1 : 0))} s</b><small>${escapeHtml(formatNumber(item.flights))} voos</small></span></div>`;
+  }).join("");
+  document.getElementById("predictability-ranking-legend").innerHTML = shown.length
+    ? ["Até 30 s", "Mais de 30 até 60 s", "Mais de 60 até 120 s", "Acima de 120 s"].map((label, i) => `<li><i style="background:${rankingColors[i]}"></i>${label}</li>`).join("") : "";
+}
+for (const id of ["predictability-vehicle", "predictability-map-metric", "predictability-minimum", "predictability-limit"])
+  document.getElementById(id)?.addEventListener("change", () => renderPredictabilityRanking());
+// Equity: ranking of the mean ground delay of the managed flights by group (largest first).
 function renderEquityBars(dashboard) {
   const node = document.getElementById("equity-bars");
   if (!node) return;
@@ -231,7 +292,7 @@ function renderEquityBars(dashboard) {
     ["Por tipo de origem", [["aerodromo", "Aeródromo"], ["heliponto", "Heliponto"], ["vertiporto", "Vertiporto"]]]];
   const max = Math.max(...Object.values(means).filter(Number.isFinite), 0) || 1;
   node.innerHTML = groups.map(([title, rows]) => {
-    const items = rows.map(([key, label]) => {
+    const items = [...rows].sort(([a], [b]) => (means[b] ?? -1) - (means[a] ?? -1)).map(([key, label]) => {
       const value = means[key];
       const bar = Number.isFinite(value)
         ? `<span class="equity-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%"></span><b>${escapeHtml(formatNumber(value, 1))} min</b>`
@@ -422,6 +483,7 @@ function comparisonRow() {
 function renderMetrics(dashboard) {
   const run = state.runs[state.activeRunIndex];
   renderEquityBars(dashboard);
+  renderPredictabilityRanking(state.runs[state.activeRunIndex]);
   for (const panel of cardPanels) {
     document.getElementById(`kpis-${panel}`).innerHTML = publicCatalog(panel).map(metric => {
       let values = (kpiSeries[metric.id] || []).map(([path, unit, scale = 1]) => {
@@ -443,7 +505,7 @@ function renderMetrics(dashboard) {
       }
       if (resourceSeries[metric.id]) values = "<p class=\"kv-line\">Resultados por recurso no mapa e no ranking acima.</p>";
       if (metric.id === "flight_time_variability" && run.indicator_maps?.od_pairs?.features?.some(feature => feature.properties.iqr_s != null)) {
-        values = "<p class=\"kv-line\">IQR e desvio-padrão por par OD no mapa.</p>";
+        values = "<p class=\"kv-line\">IQR e desvio-padrão por par OD no ranking.</p>";
       }
       if (Object.hasOwn(delayStatus, metric.id)) values = delayCard(metric, dashboard) || values;
       if (!values) values = `${statusHtml("Indisponível")}<small>Sem dados para este indicador.</small>`;

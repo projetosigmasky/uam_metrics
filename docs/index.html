@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Indicadores de Desempenho UAM · SIGMA-Sky · Nominal</title>
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
-  <link rel="stylesheet" href="assets/dashboard.css?v=e2664a92ad8d" />
+  <link rel="stylesheet" href="assets/dashboard.css?v=df14b9de40d5" />
 </head>
 <body>
     <header class="topbar">
@@ -207,20 +207,17 @@
       <section id="panel-predictability" data-kpa-panel="predictability" role="tabpanel" aria-labelledby="tab-predictability" hidden>
         <h2>Previsibilidade</h2>
         <section class="indicator-map" aria-labelledby="indicator-title-predictability">
-          <h3 id="indicator-title-predictability">Variabilidade do tempo de voo por par OD</h3>
-          <p>Cada par origem–destino segue a rota efetivamente voada (trajetória média da rota mais usada), sobre a REH e os corredores. A cor indica a variabilidade do tempo de voo: valores maiores, menor previsibilidade.</p>
-          <div class="od-layout"><aside class="od-filters" aria-label="Filtros de pares OD">
-            <label>Medida<select id="predictability-map-metric"><option value="iqr_s">Intervalo interquartil</option><option value="std_s">Desvio padrão</option></select></label>
-            <label>Variabilidade<select id="predictability-band"><option value="all">Todas com estimativa</option><option value="0">Até 30 s</option><option value="1">Mais de 30 até 60 s</option><option value="2">Mais de 60 até 120 s</option><option value="3">Acima de 120 s</option><option value="missing">Sem estimativa</option></select></label>
-            <label>Voos por par (total nas réplicas)<select id="predictability-minimum"><option value="1">Qualquer quantidade</option><option value="5">Pelo menos 5</option><option value="10">Pelo menos 10</option><option value="50">Pelo menos 50</option></select></label>
-            <label>Exibir<select id="predictability-limit"><option value="5">5 pares</option><option value="10">10 pares</option><option value="25">25 pares</option><option value="0">Todos</option></select></label>
-            <label>Par origem–destino<select id="predictability-pair"><option value="">Todos do recorte</option></select></label>
-            <small>Maior variabilidade primeiro.</small>
-          </aside><div>
-          <p id="indicator-status-predictability" class="indicator-status" role="status"></p>
-          <div id="indicator-map-predictability" class="indicator-map-canvas" aria-label="Variabilidade do tempo de voo por par OD"></div>
-          <ul id="indicator-legend-predictability" class="indicator-legend" aria-label="Legenda do mapa"></ul>
-          </div></div>
+          <h3 id="indicator-title-predictability">Ranking da variabilidade do tempo de voo por par OD e rota</h3>
+          <p>Cada par origem–destino é separado pela rota efetivamente voada, na REH ou nos corredores. Do menos ao mais previsível: maior variabilidade do tempo de voo primeiro.</p>
+          <div class="indicator-controls ranking-controls">
+            <label>Aeronaves <select id="predictability-vehicle"><option value="eVTOL" selected>eVTOL</option><option value="helicoptero">Helicópteros</option></select></label>
+            <label>Medida <select id="predictability-map-metric"><option value="iqr_s">Intervalo interquartil</option><option value="std_s">Desvio-padrão</option></select></label>
+            <label>Voos por par (total nas réplicas) <select id="predictability-minimum"><option value="10" selected>Pelo menos 10</option><option value="2">Pelo menos 2</option><option value="50">Pelo menos 50</option></select></label>
+            <label>Exibir <select id="predictability-limit"><option value="10" selected>10 pares</option><option value="20">20 pares</option><option value="30">30 pares</option></select></label>
+          </div>
+          <p id="predictability-ranking-status" class="indicator-status" role="status"></p>
+          <div id="predictability-ranking" class="ranking-bars" aria-live="polite"></div>
+          <ul id="predictability-ranking-legend" class="indicator-legend" aria-label="Legenda do ranking"></ul>
         </section>
         <label class="kpi-picker">Indicador nos cartões e gráficos <select id="select-kpi-predictability"><option value="">Todos os indicadores</option></select></label>
         <div class="metric-grid" id="kpis-predictability"></div>
@@ -229,7 +226,7 @@
       <section id="panel-equity" data-kpa-panel="equity" role="tabpanel" aria-labelledby="tab-equity" hidden>
         <h2>Equidade</h2>
         <section class="indicator-map" aria-labelledby="indicator-title-equity">
-          <h3 id="indicator-title-equity">Atraso médio em solo por grupo</h3>
+          <h3 id="indicator-title-equity">Ranking do atraso médio em solo por grupo</h3>
           <p>Voos geridos, por tipo de aeronave e por tipo de origem; média das réplicas.</p>
           <div id="equity-bars" class="equity-bars" aria-live="polite"></div>
         </section>
@@ -285,7 +282,9 @@
     <script src="assets/scenario_catalog.js?v=7d82ec2bd1c7"></script>
     <script src="assets/lowc_criterios.js?v=a4c97f854039"></script>
     <script src="assets/conformidade_rotas.js?v=00b516304c5a"></script>
-    <script src="assets/dashboard.js?v=630dd90e3541"></script>
+    <script src="assets/od_nomes.js?v=51f6fa56be5a"></script>
+    <script src="assets/variabilidade_rotas.js?v=2392b2fae579"></script>
+    <script src="assets/dashboard.js?v=36cd3a8d5d2d"></script>
     <script src="assets/circea_model.js?v=cdb84f6afe57"></script>
     <script src="assets/maps.js?v=2640899cd656"></script>
 </body>
