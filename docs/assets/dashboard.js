@@ -205,6 +205,15 @@ function escapeHtml(value) {
 function noRefs(text) {
   return String(text || "").replace(/\s*\((?:Produto (?:III|3)|Eq\.)[^)]*\)/g, "").replace(/ do Produto III/g, "").trim();
 }
+function kpiNoteHtml(text, label = "Detalhes") {
+  const clean = noRefs(text);
+  if (!clean) return "";
+  if (clean.length <= 85) return `<small>${escapeHtml(clean)}</small>`;
+  return `<details class="kpi-note"><summary>${escapeHtml(label)}</summary><p>${escapeHtml(clean)}</p></details>`;
+}
+function pluralAircraft(value) {
+  return Math.round(Number(value)) === 1 ? "aeronave" : "aeronaves";
+}
 function splitUnit(unit) {
   const text = String(unit || "").trim();
   if (text.startsWith("%")) return ["%", text.slice(1).trim()];
@@ -270,9 +279,11 @@ function renderPredictabilityRanking(run = rankingRun) {
     const value = item[metric];
     const label = `${odName(item.coords[0])} → ${odName(item.coords.at(-1))}${item.route ? ` · ${item.route}` : ""}`;
     return `<div class="ranking-row"><span class="ranking-pos">${i + 1}</span><span class="ranking-label" title="${escapeHtml(label)}">${escapeHtml(label)}</span>` +
-      `<span class="ranking-track"><span class="ranking-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%;background:${rankingColors[band(value)]}"></span>` +
+      `<span class="ranking-track"><span class="ranking-bar-slot"><span class="ranking-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%;background:${rankingColors[band(value)]}"></span></span>` +
       `<b>${escapeHtml(formatNumber(value, value < 10 ? 1 : 0))} s</b><small>${escapeHtml(formatNumber(item.flights))} voos</small></span></div>`;
-  }).join("");
+  }).join("") + (shown.length
+    ? `<div class="ranking-row ranking-axis-row" aria-hidden="true"><span></span><span></span><span class="ranking-track"><span class="ranking-axis-track"><span>0 s</span><span>${escapeHtml(formatNumber(max / 2, 0))} s</span><span>${escapeHtml(formatNumber(max, 0))} s</span></span><span class="ranking-axis-spacer"></span></span></div>`
+    : "");
   document.getElementById("predictability-ranking-legend").innerHTML = shown.length
     ? ["Até 30 s", "Mais de 30 até 60 s", "Mais de 60 até 120 s", "Acima de 120 s"].map((label, i) => `<li><i style="background:${rankingColors[i]}"></i>${label}</li>`).join("") : "";
 }
@@ -288,6 +299,7 @@ function renderEquityBars(dashboard) {
     return;
   }
   const means = equity.group_mean_delay_min || {};
+  const colors = {helicoptero: "#16a34a", eVTOL: "#0284c7", aerodromo: "#4f46e5", heliponto: "#0d9488", vertiporto: "#2563eb"};
   const groups = [["Por tipo de aeronave", [["helicoptero", "Helicópteros"], ["eVTOL", "eVTOL"]]],
     ["Por tipo de origem", [["aerodromo", "Aeródromo"], ["heliponto", "Heliponto"], ["vertiporto", "Vertiporto"]]]];
   const max = Math.max(...Object.values(means).filter(Number.isFinite), 0) || 1;
@@ -295,11 +307,15 @@ function renderEquityBars(dashboard) {
     const items = [...rows].sort(([a], [b]) => (means[b] ?? -1) - (means[a] ?? -1)).map(([key, label]) => {
       const value = means[key];
       const bar = Number.isFinite(value)
-        ? `<span class="equity-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%"></span><b>${escapeHtml(formatNumber(value, 1))} min</b>`
+        ? `<span class="equity-bar-slot"><span class="equity-bar" style="width:${Math.max(.8, 100 * value / max).toFixed(1)}%;background:${colors[key] || "#2a78d6"}"></span></span><b>${escapeHtml(formatNumber(value, 2))} min</b>`
         : '<em>sem voos geridos</em>';
       return `<div class="equity-row"><span class="equity-label">${escapeHtml(label)}</span><span class="equity-track">${bar}</span></div>`;
     }).join("");
-    return `<div class="equity-group"><h4>${escapeHtml(title)}</h4>${items}</div>`;
+    const hasValues = rows.some(([key]) => Number.isFinite(means[key]));
+    const axis = hasValues
+      ? `<div class="equity-row equity-axis-row" aria-hidden="true"><span></span><span class="equity-track"><span class="equity-axis-track"><span>0 min</span><span>${escapeHtml(formatNumber(max / 2, 2))} min</span><span>${escapeHtml(formatNumber(max, 2))} min</span></span><span class="equity-axis-spacer"></span></span></div>`
+      : "";
+    return `<div class="equity-group"><h4>${escapeHtml(title)}</h4>${items}${axis}</div>`;
   }).join("");
 }
 
@@ -370,12 +386,18 @@ function delayCard(metric, dashboard) {
   const extra = (status.lines || []).map(line => `<p class="kv-line">${escapeHtml(noRefs(line))}</p>`).join("");
   const corridors = String(status.note || "").includes("Nos corredores dedicados")
     ? " Nos corredores dedicados, só os eVTOL são geridos: não há comparação entre tipos de aeronave." : "";
-  const note = metric.id === "delay_dispersion"
+  let note = metric.id === "delay_dispersion"
     ? "Diferença entre o maior e o menor atraso médio dos grupos, dividida pelo atraso médio dos voos geridos; zero indica grupos com o mesmo atraso." + corridors
     : metric.id === "delay_cv"
     ? "Desvio-padrão dos atrasos médios dos grupos, dividido pelo atraso médio dos voos geridos; zero indica grupos com o mesmo atraso." + corridors
     : noRefs(status.note);
-  return lines + extra + (note ? `<small>${escapeHtml(note)}</small>` : "");
+  if (metric.id === "flight_time_variability") {
+    note = note.replace(/\bestão no mapa\b/gi, "estão no ranking acima").replace(/\bno mapa\b/gi, "no ranking acima");
+    if (!/eVTOL/i.test(note)) {
+      note = (note ? note + " " : "") + "Resumo consolidado do cenário (eVTOL); use o seletor Aeronaves no ranking acima para alternar entre eVTOL e Helicópteros.";
+    }
+  }
+  return lines + extra + kpiNoteHtml(note, "Como interpretar");
 }
 const resourceSeries = {
   throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)"
@@ -412,7 +434,12 @@ function displayValue(value, unit) {
     const text = formatCount(value);
     return `${text} ${text === "1" || text === "< 1" ? unit.replace(/^eventos/, "evento") : unit}`;
   }
-  if (/aeronave|voos\/5 min|instantes|réplicas/.test(unit)) return `${formatNumber(Math.round(value), 0)} ${unit}`.trim();
+  if (/aeronave\(s\)|aeronaves?/.test(unit)) {
+    const rounded = Math.round(value);
+    const label = unit.replace(/aeronave\(s\)|aeronaves?/, pluralAircraft(rounded));
+    return `${formatNumber(rounded, 0)} ${label}`.trim();
+  }
+  if (/voos\/5 min|instantes|réplicas/.test(unit)) return `${formatNumber(Math.round(value), 0)} ${unit}`.trim();
   // Preserve the scale of very small nonzero estimates and rates.
   const number = value !== 0 && Math.abs(value) < .01
     ? value.toExponential(2).replace(".", ",") : formatNumber(value, 2);
@@ -429,7 +456,8 @@ function lowcCriteria(run) {
   const note = management.startsWith("micro_")
     ? " No desconflito, o critério é também a separação usada no planejamento das trajetórias: cada critério é uma simulação própria."
     : management ? " Sem desconflito de trajetórias, o critério muda só a contagem dos eventos; o tráfego simulado é o mesmo nos três critérios." : "";
-  return `<p><small>LoWC contado no critério de ${formatNumber(own, 1)} NM.${note} Esta simulação contada nos três critérios: 0,3 NM: ${c03} · 0,6 NM: ${c06} · 1,0 NM: ${c10} eventos por réplica (média).</small></p>`;
+  const methodNote = `LoWC contado no critério de ${formatNumber(own, 1)} NM.${note}`;
+  return `<p class="kpi-criteria-line">Nos três critérios (eventos/réplica): 0,3 NM: <strong>${escapeHtml(c03)}</strong> · 0,6 NM: <strong>${escapeHtml(c06)}</strong> · 1,0 NM: <strong>${escapeHtml(c10)}</strong></p>${kpiNoteHtml(methodNote, "Nota metodológica")}`;
 }
 
 // Risk ratio: estimated MAC rate of this configuration over that of its reference (the unmanaged configuration of the same
@@ -492,7 +520,7 @@ function renderMetrics(dashboard) {
         return unit === "eventos" ? valueHtml(value, run.replica_count > 1 ? "eventos por réplica (média)" : "eventos") : valueHtml(value, unit);
       }).join("");
       if (metric.id === "loss_of_separation") values += lowcCriteria(run);
-      if (metric.id === "trajectory_conformity" && values) values += "<small>Negativa: trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</small>";
+      if (metric.id === "trajectory_conformity" && values) values += kpiNoteHtml("Negativa: trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.", "Como interpretar");
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
         const rate = numericValue(dashboard, "safety.expected_mac_per_100k_flight_hours");
@@ -577,17 +605,25 @@ function boxplotSvg(values, label) {
   const min = rows[0], max = rows.at(-1);
   const padding = (max - min) * .1 || Math.abs(min) * .1 || 1;
   const y = value => 174 - 156 * (value - min + padding) / (max - min + 2 * padding);
-  const number = value => displayValue(value, "");
+  const formatBoxplotValue = value => {
+    if (value == null || !Number.isFinite(Number(value))) return "—";
+    const abs = Math.abs(value);
+    if (abs === 0) return "0";
+    if (abs < 0.0001) return value.toExponential(2).replace(".", ",");
+    if (abs < 0.01) return formatNumber(value, 4);
+    return formatNumber(value, 2);
+  };
+  const number = value => formatBoxplotValue(value);
   const summary = `Mediana ${number(median)} · 1º quartil ${number(q1)} · 3º quartil ${number(q3)} · média ${number(average)} · mínimo ${number(min)} · máximo ${number(max)}`;
   const ticks = [...new Set([min, median, max])];
   return `<figure class="replica-boxplot">
-    <svg viewBox="0 0 320 192" role="img" aria-label="${escapeHtml(label)}. ${summary}">
-      ${ticks.map(value => `<text x="65" y="${y(value) + 4}" text-anchor="end">${number(value)}</text><path class="boxplot-guide" d="M76 ${y(value)} H305"/>`).join("")}
-      <path class="boxplot-whisker" d="M160 ${y(upper)} V${y(lower)} M140 ${y(upper)} H180 M140 ${y(lower)} H180"/>
-      <rect class="boxplot-box" x="124" y="${y(q3)}" width="72" height="${Math.max(1, y(q1) - y(q3))}"/>
-      <path class="boxplot-median" d="M124 ${y(median)} H196"/>
-      <path class="boxplot-mean" d="M124 ${y(average)} H196"/>
-      ${rows.filter(value => value < lower || value > upper).map(value => `<circle class="boxplot-outlier" cx="160" cy="${y(value)}" r="3"><title>${number(value)}</title></circle>`).join("")}
+    <svg viewBox="0 0 336 192" role="img" aria-label="${escapeHtml(label)}. ${summary}">
+      ${ticks.map(value => `<text x="76" y="${y(value) + 4}" text-anchor="end">${number(value)}</text><path class="boxplot-guide" d="M86 ${y(value)} H320"/>`).join("")}
+      <path class="boxplot-whisker" d="M174 ${y(upper)} V${y(lower)} M154 ${y(upper)} H194 M154 ${y(lower)} H194"/>
+      <rect class="boxplot-box" x="138" y="${y(q3)}" width="72" height="${Math.max(1, y(q1) - y(q3))}"/>
+      <path class="boxplot-median" d="M138 ${y(median)} H210"/>
+      <path class="boxplot-mean" d="M138 ${y(average)} H210"/>
+      ${rows.filter(value => value < lower || value > upper).map(value => `<circle class="boxplot-outlier" cx="174" cy="${y(value)}" r="3"><title>${number(value)}</title></circle>`).join("")}
     </svg>
     <figcaption>${summary}<br>${rows.length} de ${values.length} réplicas válidas. Caixa do 1º ao 3º quartil, média em linha tracejada e hastes até os valores observados mais extremos dentro de 1,5 vez o intervalo interquartil.</figcaption>
   </figure>`;
@@ -733,7 +769,7 @@ function renderSelectedRun() {
   renderEvtolAirport(run.dashboard);
   renderCharts(run.dashboard);
   for (const panel of cardPanels) applyKpiSelection(panel, document.getElementById(`select-kpi-${panel}`).value);
-  setText("replica-universe", `Cenário ${reportScenario(run)} · Média de ${run.replica_count || 1} réplicas. Indicadores sem cálculo ou dados disponíveis são identificados como indisponíveis.`);
+  setText("replica-universe", `Média de ${run.replica_count || 1} réplicas · indicadores sem dados aparecem como indisponíveis.`);
 }
 document.addEventListener("DOMContentLoaded", () => {
   initMaps();

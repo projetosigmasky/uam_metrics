@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Indicadores de Desempenho UAM · SIGMA-Sky · Nominal</title>
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
-  <link rel="stylesheet" href="assets/dashboard.css?v=df14b9de40d5" />
+  <link rel="stylesheet" href="assets/dashboard.css?v=3549dbd888b8" />
 </head>
 <body>
     <header class="topbar">
@@ -20,7 +20,7 @@
         <a href="https://projetosigmasky.github.io/uam_metrics_wind/" data-run-link="wind">Vento</a>
         <a href="https://projetosigmasky.github.io/uam_metrics_blockage/" data-run-link="blockage">Bloqueio de espaço aéreo</a>
       </nav>
-      <p class="condition-note" style="margin:.35rem 0 0;font-size:.86rem;line-height:1.35;color:#52514e;max-width:70rem">Condição nominal: demanda e programação de partidas sem perturbações.</p>
+      <div class="condition-note">Condição nominal: demanda e programação de partidas sem perturbações.</div>
       <div class="topbar-controls">
         <label id="day-filter">
           <span>Grupo de cenários</span>
@@ -50,7 +50,6 @@
     <button id="scenario-load-retry" class="panel-button" type="button" hidden>Tentar carregar novamente</button>
     <main id="dashboard-content">
       <p id="replica-universe" data-kpi-context class="protocol-note" hidden></p>
-      <p data-kpi-context class="metric-hierarchy-note" hidden>Cada aba corresponde a uma área de desempenho (KPA).</p>
       <section id="panel-maps" data-kpa-panel="maps" role="tabpanel" aria-labelledby="tab-maps">
         <div class="overview-heading">
           <h2>Visão geral do cenário</h2>
@@ -153,10 +152,10 @@
           <h3 id="indicator-title-efficiency">Ineficiência horizontal das rotas planejadas</h3>
           <p>Distância da rota planejada além da linha reta entre a origem e o destino planejados. Rotas com mais voos ficam mais opacas.</p>
           <fieldset id="efficiency-bands" class="indicator-controls"><legend>Ineficiência horizontal</legend>
-            <label><input type="checkbox" id="efficiency-band-0" checked /> Até 5%</label>
-            <label><input type="checkbox" id="efficiency-band-1" checked /> Mais de 5 até 15%</label>
-            <label><input type="checkbox" id="efficiency-band-2" checked /> Mais de 15 até 30%</label>
-            <label><input type="checkbox" id="efficiency-band-3" checked /> Acima de 30%</label>
+            <label><input type="checkbox" id="efficiency-band-0" checked /><i class="band-dot" style="background:#FECC5C"></i> Até 5%</label>
+            <label><input type="checkbox" id="efficiency-band-1" checked /><i class="band-dot" style="background:#FD8D3C"></i> Mais de 5 até 15%</label>
+            <label><input type="checkbox" id="efficiency-band-2" checked /><i class="band-dot" style="background:#E31A1C"></i> Mais de 15 até 30%</label>
+            <label><input type="checkbox" id="efficiency-band-3" checked /><i class="band-dot" style="background:#800026"></i> Acima de 30%</label>
           </fieldset>
           <label>Intensidade das rotas <input type="range" id="efficiency-intensity" min="1" max="100" value="45" /></label>
           <p id="indicator-status-efficiency" class="indicator-status" role="status"></p>
@@ -167,11 +166,11 @@
           <h3 id="indicator-title-conformity">Conformidade das trajetórias executadas</h3>
           <p>Diferença entre a distância voada e a planejada, em relação à planejada: média dos voos de cada rota em todas as réplicas. Valores negativos indicam trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.</p>
           <fieldset id="conformity-bands" class="indicator-controls"><legend>Conformidade</legend>
-            <label><input type="checkbox" id="conformity-band-0" checked /> De 0 até −5%</label>
-            <label><input type="checkbox" id="conformity-band-1" checked /> Menos de −5 até −15%</label>
-            <label><input type="checkbox" id="conformity-band-2" checked /> Menos de −15 até −30%</label>
-            <label><input type="checkbox" id="conformity-band-3" checked /> Abaixo de −30%</label>
-            <label><input type="checkbox" id="conformity-band-4" checked /> Acima de 0%</label>
+            <label><input type="checkbox" id="conformity-band-4" checked /><i class="band-dot" style="background:#F16913"></i> Acima de 0%</label>
+            <label><input type="checkbox" id="conformity-band-0" checked /><i class="band-dot" style="background:#9ECAE1"></i> De 0 até −5%</label>
+            <label><input type="checkbox" id="conformity-band-1" checked /><i class="band-dot" style="background:#4292C6"></i> Menos de −5 até −15%</label>
+            <label><input type="checkbox" id="conformity-band-2" checked /><i class="band-dot" style="background:#2171B5"></i> Menos de −15 até −30%</label>
+            <label><input type="checkbox" id="conformity-band-3" checked /><i class="band-dot" style="background:#08306B"></i> Abaixo de −30%</label>
           </fieldset>
           <label>Intensidade das trajetórias <input type="range" id="conformity-intensity" min="1" max="100" value="45" /></label>
           <p id="indicator-status-conformity" class="indicator-status" role="status"></p>
@@ -284,8 +283,8 @@
     <script src="assets/conformidade_rotas.js?v=00b516304c5a"></script>
     <script src="assets/od_nomes.js?v=51f6fa56be5a"></script>
     <script src="assets/variabilidade_rotas.js?v=2392b2fae579"></script>
-    <script src="assets/dashboard.js?v=36cd3a8d5d2d"></script>
+    <script src="assets/dashboard.js?v=df5388bb3fe4"></script>
     <script src="assets/circea_model.js?v=cdb84f6afe57"></script>
-    <script src="assets/maps.js?v=2640899cd656"></script>
+    <script src="assets/maps.js?v=81c4dca52621"></script>
 </body>
 </html>

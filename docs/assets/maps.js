@@ -1068,8 +1068,8 @@ function indicatorBand(value, thresholds) {
 }
 
 function indicatorLegend(id, items) {
-  document.getElementById(`indicator-legend-${id}`).innerHTML = items.map(([color, label]) =>
-    `<li><i style="background:${color}"></i>${escapeHtml(label)}</li>`).join("");
+  document.getElementById(`indicator-legend-${id}`).innerHTML = items.map(([color, label, empty]) =>
+    `<li${empty ? ' class="legend-empty"' : ""}><i style="background:${color}"></i>${escapeHtml(label)}</li>`).join("");
 }
 
 function indicatorMap(id) {
@@ -1201,7 +1201,10 @@ function drawCirceaGrid(view, run, layers, legend, messages) {
     const layer = L.polygon(L.GeoJSON.coordsToLatLngs(feature.geometry.coordinates, 1), {
       color: "#334155", weight: 1.5, fillColor, fillOpacity: .6
     }).addTo(view.data);
-    layer.bindTooltip(`${escapeHtml(label)} · ${escapeHtml(displayValue(pct, "%"))} dos instantes com a quadrícula ocupada<br>Limite de referência: ${capacity} aeronave`);
+    layer.bindTooltip(
+      `${escapeHtml(label)} · ${escapeHtml(displayValue(pct, "%"))} dos instantes ocupada<br>Limite de referência: ${formatNumber(Math.round(capacity), 0)} ${pluralAircraft(capacity)}`,
+      {sticky: true, direction: "auto", opacity: .96}
+    );
     resources.push({type: "Quadrícula", label, layer, center: layer.getBounds().getCenter(), score: pct ?? -1, unit: "%",
       metrics: [["Tempo com a quadrícula ocupada", pct, "%"], ["Limite de referência", capacity, "aeronave(s)"],
         ["Ocupação máxima observada", cell?.peak, "aeronave(s)"], ["Instantes com a quadrícula ocupada", cell?.at_limit, "instantes"],
@@ -1272,7 +1275,8 @@ function renderIndicatorMapFor(id, refresh = false) {
         radius: 5, color: conflictEventColor(feature), fillOpacity: .75, weight: 2
       }),
       onEachFeature: (feature, layer) => layer.bindTooltip(
-        `${conflictEventLabel(feature)} · ${escapeHtml(feature.properties.id_a)} × ${escapeHtml(feature.properties.id_b)}`)
+        `${conflictEventLabel(feature)} · ${escapeHtml(feature.properties.id_a)} × ${escapeHtml(feature.properties.id_b)}`,
+        {sticky: true, direction: "auto", opacity: .96})
     });
     for (const type of ["lowc", "nmac", "mac"]) {
       const example = events.features.find(feature => conflictEventClass(feature) === type);
@@ -1292,7 +1296,8 @@ function renderIndicatorMapFor(id, refresh = false) {
       });
       view.tracks = draw({type: "FeatureCollection", features}, {filter: selected, style: view.trackStyle,
         onEachFeature: ({properties: p}, layer) => layer.bindTooltip(
-          `${formatNumber(p.flights)} voos nesta rota<br>Ineficiência horizontal planejada: <b>${percent(p.planned_hfe_pct)}</b>`)});
+          `${formatNumber(p.flights)} voos nesta rota<br>Ineficiência horizontal planejada: <b>${percent(p.planned_hfe_pct)}</b>`,
+          {sticky: true, direction: "auto", opacity: .96})});
       messages.push(`${view.tracks.getLayers().length} de ${features.length} rotas planejadas nas faixas selecionadas.`);
       ["Até 5%", "Mais de 5 até 15%", "Mais de 15 até 30%", "Acima de 30%"].forEach((label, i) => {
         if (document.getElementById(`efficiency-band-${i}`).checked) legend.push([inefficiencyColors[i], label]);
@@ -1313,11 +1318,20 @@ function renderIndicatorMapFor(id, refresh = false) {
       });
       view.tracks = draw({type: "FeatureCollection", features}, {filter: selected, style: view.trackStyle,
         onEachFeature: ({properties: p}, layer) => layer.bindTooltip(
-          `${formatNumber(p.flights)} voos nesta rota<br>Conformidade: <b>${percent(p.conformity_pct)}</b> em relação à distância planejada`)});
+          `${formatNumber(p.flights)} voos nesta rota<br>Conformidade: <b>${percent(p.conformity_pct)}</b> em relação à distância planejada`,
+          {sticky: true, direction: "auto", opacity: .96})});
       messages.push(`${view.tracks.getLayers().length} de ${features.length} trajetórias médias nas faixas selecionadas.`);
-      ["De 0 até −5%", "Menos de −5 até −15%", "Menos de −15 até −30%", "Abaixo de −30%", "Acima de 0%"].forEach((label, i) => {
-        if (document.getElementById(`conformity-band-${i}`).checked && features.some(f => Number.isFinite(f.properties.conformity_pct) && conformityBand(f.properties.conformity_pct) === i))
-          legend.push([conformityColors[i], label]);
+      const conformityOrder = [
+        [4, "Acima de 0%"],
+        [0, "De 0 até −5%"],
+        [1, "Menos de −5 até −15%"],
+        [2, "Menos de −15 até −30%"],
+        [3, "Abaixo de −30%"]
+      ];
+      conformityOrder.forEach(([i, label]) => {
+        if (!document.getElementById(`conformity-band-${i}`).checked) return;
+        const count = features.filter(f => Number.isFinite(f.properties.conformity_pct) && conformityBand(f.properties.conformity_pct) === i).length;
+        legend.push([conformityColors[i], count ? label : `${label} (0 rotas)`, count === 0]);
       });
     } else messages.push(table ? "Trajetórias médias indisponíveis para esta configuração." : "Conformidade por rota indisponível para esta configuração.");
   }
@@ -1331,15 +1345,19 @@ function renderIndicatorMapFor(id, refresh = false) {
         for (const [lat, lon, peak] of grid.cells) {
           const {lat_step: dy, lon_step: dx} = grid;
           const band = indicatorBand(peak, [1, 2, 4]);
+          const roundedPeak = Math.round(peak);
           const layer = L.rectangle([[lat * dy, lon * dx], [(lat + 1) * dy, (lon + 1) * dx]], {
             color: suggestionColors[band], fill: true, fillOpacity: .08, weight: 1.6, dashArray: "4 3"
-          }).bindTooltip(`Sugestão de quadrícula: pico de ${formatNumber(Math.round(peak), 0)} aeronave(s) em 5 min (média das réplicas)`).addTo(view.data);
+          }).bindTooltip(
+            `Sugestão de quadrícula: pico de ${formatNumber(roundedPeak, 0)} ${pluralAircraft(roundedPeak)} em 5 min (média das réplicas)`,
+            {sticky: true, direction: "auto", opacity: .96}
+          ).addTo(view.data);
           const center = layer.getBounds().getCenter();
           resources.push({type: "Sugestão", label: `Célula ${formatNumber(center.lat, 3)}°, ${formatNumber(center.lng, 3)}°`,
-            center, layer, score: peak, unit: "aeronave(s)",
+            center, layer, score: peak, unit: "aeronaves",
             metrics: [["Pico de aeronaves em 5 min (média das réplicas)", peak, "aeronave(s)"], ["Réplicas com janela completa", grid.replicas, "réplicas"]]});
         }
-        ["até 1", "2", "3 e 4", "acima de 4"].forEach((label, i) => legend.push([suggestionColors[i], `Sugestão de quadrícula: pico de ${label} aeronave(s)/5 min`]));
+        ["até 1 aeronave", "2 aeronaves", "3 e 4 aeronaves", "acima de 4 aeronaves"].forEach((label, i) => legend.push([suggestionColors[i], `Sugestão de quadrícula: pico de ${label}/5 min`]));
       } else messages.push("Sugestão de quadrículas indisponível para este cenário.");
     }
     if (document.getElementById("capacity-map-waypoints").checked) {
@@ -1353,7 +1371,10 @@ function renderIndicatorMapFor(id, refresh = false) {
         const [lon, lat] = feature.geometry.coordinates;
         const layer = L.circleMarker([lat, lon], {radius: 6, color: "#172033", weight: 1.5,
           fillColor: waypointColors[band], fillOpacity: 1
-        }).bindTooltip(`${escapeHtml(feature.properties.label)} · ${formatNumber(Math.round(ranking.capacity_reference_per_hour), 0)} operações/h (fluxo de referência)`).addTo(view.data);
+        }).bindTooltip(
+          `${escapeHtml(feature.properties.label)} · ${formatNumber(Math.round(ranking.capacity_reference_per_hour), 0)} operações/h (fluxo de referência)`,
+          {sticky: true, direction: "auto", opacity: .96}
+        ).addTo(view.data);
         resources.push({type: "Waypoint", label: feature.properties.label, center: layer.getLatLng(), layer,
           score: ranking.capacity_reference_per_hour, unit: "operações/h",
           metrics: [["Fluxo de referência (percentil 95)", ranking.capacity_reference_per_hour, "operações/h"],
