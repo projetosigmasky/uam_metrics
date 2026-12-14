@@ -523,8 +523,7 @@ function renderMetrics(dashboard) {
       if (metric.id === "trajectory_conformity" && values) values += kpiNoteHtml("Negativa: trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.", "Como interpretar");
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
-        const rate = numericValue(dashboard, "safety.expected_mac_per_100k_flight_hours");
-        values = `${valueHtml(target == null ? null : target * 100000, "MAC/100.000 h de voo")}<p class="kv-line">${rate == null || target == null ? "Comparação indisponível" : rate <= target * 100000 ? "Nível de segurança ≤ TLS" : "Nível de segurança > TLS"}</p><small>TLS provisório; comparação indicativa, sem demonstrar o cumprimento da meta.</small>`;
+        values = `${valueHtml(target == null ? null : target * 100000, "MAC/100.000 h de voo")}<p class="kv-line">TLS considerado</p><small>Referência de ordem de grandeza (U.S. DoT, aviação geral tripulada). A leitura é relativa, entre cenários: o indicador não classifica configurações como seguras ou inseguras.</small>`;
       }
       if (metric.id === "risk_ratio") {
         const row = comparisonRow();
