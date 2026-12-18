@@ -235,17 +235,29 @@ function odName([lon, lat]) {
   const key = `${Number(lon).toFixed(4)},${Number(lat).toFixed(4)}`;
   return window.__UAM_OD_NAMES__?.[key] || `${formatNumber(lat, 3)}°, ${formatNumber(lon, 3)}°`;
 }
-function predictabilityItems(run, vehicle) {
+function predictabilityItems(run) {
   const layers = run?.indicator_maps || {};
   const table = window.__UAM_ROUTE_VARIABILITY__?.[run?.inherits_from || run?.id];
   if (table && layers.planned_routes?.features?.length) {
     const groups = new Map();
     for (const feature of layers.planned_routes.features) {
-      const stats = table[feature.properties.route_id]?.[vehicle];
-      if (!stats) continue;
-      const c = feature.geometry.coordinates, key = `${c[0]}|${c.at(-1)}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push({coords: c, flights: stats[0], iqr_s: stats[1], std_s: stats[2]});
+      const routeStats = table[feature.properties.route_id];
+      if (!routeStats) continue;
+      const c = feature.geometry.coordinates;
+      for (const vehicle of ["eVTOL", "helicoptero"]) {
+        const stats = routeStats[vehicle];
+        if (!stats) continue;
+        const key = `${vehicle}|${c[0]}|${c.at(-1)}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({
+          coords: c,
+          flights: stats[0],
+          iqr_s: stats[1],
+          std_s: stats[2],
+          vehicleKey: vehicle,
+          vehicleLabel: vehicle === "eVTOL" ? "eVTOL" : "Helicóptero",
+        });
+      }
     }
     const items = [];
     for (const list of groups.values()) {
@@ -255,7 +267,7 @@ function predictabilityItems(run, vehicle) {
     return {items, unit: "rotas"};
   }
   return {items: (layers.od_pairs?.features || []).map(f => ({coords: f.geometry.coordinates, flights: f.properties.flights,
-    iqr_s: f.properties.iqr_s, std_s: f.properties.std_s, route: ""})), unit: "pares"};
+    iqr_s: f.properties.iqr_s, std_s: f.properties.std_s, route: "", vehicleKey: "", vehicleLabel: ""})), unit: "pares"};
 }
 let rankingRun = null;
 function renderPredictabilityRanking(run = rankingRun) {
@@ -265,20 +277,22 @@ function renderPredictabilityRanking(run = rankingRun) {
   const metric = document.getElementById("predictability-map-metric").value;
   const minimum = Number(document.getElementById("predictability-minimum").value);
   const limit = Number(document.getElementById("predictability-limit").value);
-  const vehicle = document.getElementById("predictability-vehicle").value;
-  const {items, unit} = predictabilityItems(run, vehicle);
+  const {items, unit} = predictabilityItems(run);
   const eligible = items.filter(item => item.flights >= minimum && Number.isFinite(item[metric]))
     .sort((a, b) => b[metric] - a[metric] || b.flights - a.flights);
   const shown = eligible.slice(0, limit);
   const max = Math.max(...shown.map(item => item[metric]), 30);   // scale of at least 30 s (the first band), so small values stay short
   const band = value => { const i = [30, 60, 120].findIndex(limitValue => value <= limitValue); return i < 0 ? 3 : i; };
   setText("predictability-ranking-status", items.length
-    ? `${shown.length} de ${eligible.length} ${unit} com pelo menos ${minimum} voos nas réplicas.`
-    : vehicle === "eVTOL" ? "Sem voos de eVTOL nesta configuração." : "Sem voos de helicópteros nesta configuração.");
+    ? `${shown.length} de ${eligible.length} ${unit} (todas as aeronaves) com pelo menos ${minimum} voos nas réplicas.`
+    : "Sem rotas com variabilidade calculada nesta configuração.");
   node.innerHTML = shown.map((item, i) => {
     const value = item[metric];
     const label = `${odName(item.coords[0])} → ${odName(item.coords.at(-1))}${item.route ? ` · ${item.route}` : ""}`;
-    return `<div class="ranking-row"><span class="ranking-pos">${i + 1}</span><span class="ranking-label" title="${escapeHtml(label)}">${escapeHtml(label)}</span>` +
+    const tag = item.vehicleLabel
+      ? `<span class="ranking-tag ranking-tag-${item.vehicleKey === "eVTOL" ? "evtol" : "heli"}">${escapeHtml(item.vehicleLabel)}</span>`
+      : "";
+    return `<div class="ranking-row"><span class="ranking-pos">${i + 1}</span><span class="ranking-label" title="${escapeHtml(item.vehicleLabel ? `${label} (${item.vehicleLabel})` : label)}"><span class="ranking-label-text">${escapeHtml(label)}</span>${tag}</span>` +
       `<span class="ranking-track"><span class="ranking-bar-slot"><span class="ranking-bar" style="width:${Math.max(.5, 100 * value / max).toFixed(1)}%;background:${rankingColors[band(value)]}"></span></span>` +
       `<b>${escapeHtml(formatNumber(value, value < 10 ? 1 : 0))} s</b><small>${escapeHtml(formatNumber(item.flights))} voos</small></span></div>`;
   }).join("") + (shown.length
@@ -287,7 +301,7 @@ function renderPredictabilityRanking(run = rankingRun) {
   document.getElementById("predictability-ranking-legend").innerHTML = shown.length
     ? ["Até 30 s", "Mais de 30 até 60 s", "Mais de 60 até 120 s", "Acima de 120 s"].map((label, i) => `<li><i style="background:${rankingColors[i]}"></i>${label}</li>`).join("") : "";
 }
-for (const id of ["predictability-vehicle", "predictability-map-metric", "predictability-minimum", "predictability-limit"])
+for (const id of ["predictability-map-metric", "predictability-minimum", "predictability-limit"])
   document.getElementById(id)?.addEventListener("change", () => renderPredictabilityRanking());
 // Equity: ranking of the mean ground delay of the managed flights by group (largest first).
 function renderEquityBars(dashboard) {
@@ -301,7 +315,7 @@ function renderEquityBars(dashboard) {
   const means = equity.group_mean_delay_min || {};
   const colors = {helicoptero: "#16a34a", eVTOL: "#0284c7", aerodromo: "#4f46e5", heliponto: "#0d9488", vertiporto: "#2563eb"};
   const groups = [["Por tipo de aeronave", [["helicoptero", "Helicópteros"], ["eVTOL", "eVTOL"]]],
-    ["Por tipo de origem", [["aerodromo", "Aeródromo"], ["heliponto", "Heliponto"], ["vertiporto", "Vertiporto"]]]];
+    ["Por tipo de origem", [["aerodromo", "Aeroporto"], ["heliponto", "Heliponto"], ["vertiporto", "Vertiporto"]]]];
   const max = Math.max(...Object.values(means).filter(Number.isFinite), 0) || 1;
   node.innerHTML = groups.map(([title, rows]) => {
     const items = [...rows].sort(([a], [b]) => (means[b] ?? -1) - (means[a] ?? -1)).map(([key, label]) => {
@@ -345,7 +359,7 @@ const kpiSeries = {
   trajectory_conformity: [["efficiency.trajectory_conformity.mean_trajectory_conformity_ratio", "% em relação à distância planejada", 100],
     ["efficiency.trajectory_conformity.mean_additional_distance_m", "m de diferença média em relação ao plano"]],
   throughput: [], practical_capacity: [],
-  utilization: [["capacity.waypoint_utilization.mean", "utilização média dos waypoints"], ["capacity.waypoint_utilization.p95", "utilização no percentil 95"],
+  utilization: [["capacity.waypoint_utilization.mean", "utilização média dos waypoints"], ["capacity.waypoint_utilization.p95", "percentil 95 da utilização dos waypoints"],
     ["capacity.waypoint_utilization.over_pct", "% das janelas de 5 min com 3 ou mais passagens (acima da capacidade)"]],
   flight_time_variability: [["predictability.flight_time_variability.median_sd_s", "s: mediana do desvio-padrão por par OD"],
     ["predictability.flight_time_variability.p90_sd_s", "s: percentil 90 do desvio-padrão por par OD"],
@@ -355,7 +369,7 @@ const kpiSeries = {
   relative_degradation: [],
   group_mean_delay: [["equity.group_mean_delay_min.helicoptero", "min: helicópteros geridos"],
     ["equity.group_mean_delay_min.eVTOL", "min: eVTOL geridos"],
-    ["equity.group_mean_delay_min.aerodromo", "min: voos com origem em aeródromo"],
+    ["equity.group_mean_delay_min.aerodromo", "min: voos com origem em aeroporto"],
     ["equity.group_mean_delay_min.vertiporto", "min: voos com origem em vertiporto"],
     ["equity.group_mean_delay_min.heliponto", "min: voos com origem em heliponto"]],
   delay_dispersion: [["equity.delay_dispersion.vehicle", "entre helicópteros e eVTOL"], ["equity.delay_dispersion.origin", "entre tipos de origem"]],
@@ -377,27 +391,14 @@ function delayCard(metric, dashboard) {
     if (raw == null) return "";
     // DD and CV_delay are ratios of delays in minutes: dimensionless; also read as a share of the mean delay.
     const groups = ["aerodromo", "heliponto", "vertiporto"].filter(key => status.group_mean_delay_min?.[key] != null)
-      .map(key => ({aerodromo: "aeródromo", heliponto: "heliponto", vertiporto: "vertiporto"})[key]);
+      .map(key => ({aerodromo: "aeroporto", heliponto: "heliponto", vertiporto: "vertiporto"})[key]);
     const label = path.endsWith(".origin") && groups.length
       ? `entre voos com origem em ${groups.slice(0, -1).join(", ")}${groups.length > 1 ? " e " : ""}${groups.at(-1)}` : unit;
     return ratio ? `<p class="kv"><strong>${escapeHtml(formatNumber(raw, 2))}</strong><span>${escapeHtml(`${label} (${formatNumber(100 * raw, 0)}% do atraso médio)`)}</span></p>`
       : valueHtml(raw * scale, unit);
   }).join("");
   const extra = (status.lines || []).map(line => `<p class="kv-line">${escapeHtml(noRefs(line))}</p>`).join("");
-  const corridors = String(status.note || "").includes("Nos corredores dedicados")
-    ? " Nos corredores dedicados, só os eVTOL são geridos: não há comparação entre tipos de aeronave." : "";
-  let note = metric.id === "delay_dispersion"
-    ? "Diferença entre o maior e o menor atraso médio dos grupos, dividida pelo atraso médio dos voos geridos; zero indica grupos com o mesmo atraso." + corridors
-    : metric.id === "delay_cv"
-    ? "Desvio-padrão dos atrasos médios dos grupos, dividido pelo atraso médio dos voos geridos; zero indica grupos com o mesmo atraso." + corridors
-    : noRefs(status.note);
-  if (metric.id === "flight_time_variability") {
-    note = note.replace(/\bestão no mapa\b/gi, "estão no ranking acima").replace(/\bno mapa\b/gi, "no ranking acima");
-    if (!/eVTOL/i.test(note)) {
-      note = (note ? note + " " : "") + "Resumo consolidado do cenário (eVTOL); use o seletor Aeronaves no ranking acima para alternar entre eVTOL e Helicópteros.";
-    }
-  }
-  return lines + extra + kpiNoteHtml(note, "Como interpretar");
+  return lines + extra;
 }
 const resourceSeries = {
   throughput: "Pico (ops/h)", practical_capacity: "Referência P95 (ops/h)"
@@ -500,7 +501,6 @@ function initKpiPickers() {
   for (const panel of cardPanels) {
     const picker = document.getElementById(`select-kpi-${panel}`);
     for (const metric of publicCatalog(panel)) picker.add(new Option(metric.name, metric.id));
-    if (panel === "safety" && document.getElementById("evtol-airport-safety")) picker.add(new Option("eVTOL × tráfego aeroportuário (FR24)", "evtol_airport"));
     picker.addEventListener("change", () => applyKpiSelection(panel, picker.value));
   }
 }
@@ -519,8 +519,6 @@ function renderMetrics(dashboard) {
         const value = raw == null ? null : raw * scale;
         return unit === "eventos" ? valueHtml(value, run.replica_count > 1 ? "eventos por réplica (média)" : "eventos") : valueHtml(value, unit);
       }).join("");
-      if (metric.id === "loss_of_separation") values += lowcCriteria(run);
-      if (metric.id === "trajectory_conformity" && values) values += kpiNoteHtml("Negativa: trajetórias mais curtas que o plano, pela antecipação das curvas nos waypoints.", "Como interpretar");
       if (metric.id === "tls") {
         const target = numericValue(dashboard, "safety.tls_target_per_flight_hour");
         values = `${valueHtml(target == null ? null : target * 100000, "MAC/100.000 h de voo")}<p class="kv-line">TLS considerado</p><small>Referência de ordem de grandeza (U.S. DoT, aviação geral tripulada). A leitura é relativa, entre cenários: o indicador não classifica configurações como seguras ou inseguras.</small>`;
@@ -631,21 +629,14 @@ function boxplotSvg(values, label) {
 function renderCharts(dashboard) {
   const run = state.runs[state.activeRunIndex];
   for (const panel of cardPanels) {
-    document.getElementById(`charts-${panel}`).innerHTML = publicCatalog(panel).flatMap(metric =>
-      publicStabilityEntries(run, metric).filter(([, data]) => Array.isArray(data.values) && data.values.some(Number.isFinite))
-        .map(([key, data]) => {
-          const scale = stabilityScales[key] || 1;
-          const values = (data.denominators ? data.values.map((value, i) =>
-            value == null || !(data.denominators[i] > 0) ? null : value / data.denominators[i]) : data.values)
-            .map(value => value == null ? null : value * scale);
-          return `<article class="chart-card" data-kpi="${metric.id}"><h3>${escapeHtml(stabilityLabels[key])}</h3>${boxplotSvg(values, stabilityLabels[key])}</article>`;
-        })
-    ).join("");
+    const node = document.getElementById(`charts-${panel}`);
+    if (node) node.innerHTML = "";
   }
   const target = document.getElementById("charts-efficiency");
+  if (!target) return;
   const available = run.analysis_schema_version === 1 && run.aggregate_analysis?.schema_version === 1 && dashboard.chart_aggregation_version === 1;
   const charts = [["distance_histogram", "Distância de Voo"], ["trajectory_conformity", "Conformidade da Trajetória"]];
-  target.innerHTML += charts.map(([key, title]) => {
+  target.innerHTML = charts.map(([key, title]) => {
     const src = available ? dashboard.charts?.[key] : null;
     // Source paths are generated by the pipeline and must remain local assets.
     const safe = typeof src === "string" && /^assets\/[\w./-]+\.png$/.test(src) && !src.includes("..");
@@ -670,7 +661,7 @@ function publicStabilityEntries(run, metric) {
     });
 }
 function activateKpa(kpa) {
-  state.activeKpa = kpa === "maps" || kpa === "resources" || Object.hasOwn(kpaNames, kpa) ? kpa : "maps";
+  state.activeKpa = kpa === "maps" || Object.hasOwn(kpaNames, kpa) ? kpa : "maps";
   document.querySelectorAll("[data-kpa-tab]").forEach(button => {
     const active = button.dataset.kpaTab === state.activeKpa;
     button.classList.toggle("active", active);
@@ -765,7 +756,6 @@ function renderSelectedRun() {
   renderOverview(run);
   renderMaps(run);
   renderMetrics(run.dashboard);
-  renderEvtolAirport(run.dashboard);
   renderCharts(run.dashboard);
   for (const panel of cardPanels) applyKpiSelection(panel, document.getElementById(`select-kpi-${panel}`).value);
   setText("replica-universe", `Média de ${run.replica_count || 1} réplicas · indicadores sem dados aparecem como indisponíveis.`);

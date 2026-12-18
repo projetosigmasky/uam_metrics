@@ -1378,9 +1378,21 @@ input[type="checkbox"] {
 /* Rankings in bar plots (11/12/2026). */
 .ranking-controls { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .ranking-bars { margin-top: 12px; }
-.ranking-row { display: grid; grid-template-columns: 24px minmax(140px, 310px) minmax(0, 1fr); align-items: center; gap: 10px; margin: 7px 0; font-size: 13.5px; }
+.ranking-row { display: grid; grid-template-columns: 24px minmax(160px, 340px) minmax(0, 1fr); align-items: center; gap: 10px; margin: 7px 0; font-size: 13.5px; }
 .ranking-pos { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
-.ranking-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.ranking-label { align-items: center; display: flex; gap: 6px; min-width: 0; font-weight: 400; }
+.ranking-label-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking-tag {
+  border-radius: 999px;
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.ranking-tag-evtol { background: #e0f2fe; color: #0369a1; }
+.ranking-tag-heli { background: #dcfce7; color: #15803d; }
 .ranking-track { display: flex; align-items: center; gap: 8px; min-height: 20px; min-width: 0; }
 .ranking-bar-slot { background: #f1f5f9; border-radius: 4px; flex: 1 1 auto; height: 16px; min-width: 48px; overflow: hidden; }
 .ranking-bar { display: block; height: 100%; border-radius: 0 4px 4px 0; }

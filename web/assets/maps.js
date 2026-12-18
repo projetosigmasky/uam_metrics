@@ -929,14 +929,16 @@ function initMaps() {
     ["heat", "heatLayer"],
     ["complexity", "complexityLayer"], ["candidate-nodes", "candidateNodeLayer"],
     ["conflicts", "conflictLayer"]
-  ]) document.getElementById(`layer-${id}`).addEventListener("change", event => toggleLayer(layer, event));
-  document.getElementById("fit-map").addEventListener("click", () => fitMapToOperationalArea(state.lastTracks, state.lastConflicts));
+  ]) document.getElementById(`layer-${id}`)?.addEventListener("change", event => toggleLayer(layer, event));
+  document.getElementById("fit-map")?.addEventListener("click", () => fitMapToOperationalArea(state.lastTracks, state.lastConflicts));
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-map-target]");
     if (button) highlightMapResource(JSON.parse(button.dataset.mapTarget));
   });
-  if (typeof window.L !== "undefined") initMap();
-  else showMapUnavailable();
+  if (document.getElementById("map")) {
+    if (typeof window.L !== "undefined") initMap();
+    else showMapUnavailable();
+  }
 }
 
 function updateMapsVisibility() {
@@ -967,6 +969,7 @@ function renderMaps(run) {
   const dedicated = (runDimensions(run)?.airspace || run.metadata?.airspace) === "dedicated_uam" || /^C2(?:\.|$)/.test(run.metadata?.scenario_key || "");
   for (const id of ["layer-uam-corridors", "layer-complexity"]) {
     const control = document.getElementById(id);
+    if (!control) continue;
     control.disabled = !dedicated;
     control.title = dedicated ? "" : "Este cenário utiliza a rede REH compartilhada.";
   }
